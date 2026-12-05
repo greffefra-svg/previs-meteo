@@ -1,0 +1,181 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modifier un site</title>
+
+    <link rel="stylesheet" href="style.css">
+	<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head>
+
+<body>
+
+    <div id="menu-principal"></div>
+    <script src="menu.js"></script>
+
+    <main>
+
+        <h1>modifier un site de vol</h1>
+
+        <form id="formulaire-ajout-site">
+
+            <section class="fiche-section">
+                <h2>Présentation</h2>
+
+                <label for="nom-nouveau-site">Nom du site</label>
+                <input
+                    type="text"
+                    id="nom-nouveau-site"
+                    required
+                >
+
+                <label for="photo-nouveau-site">Photo principale</label>
+                <input
+                    type="file"
+                    id="photo-nouveau-site"
+                    accept="image/*"
+                >
+
+                <label for="massif-nouveau-site">Massif</label>
+                <select id="massif-nouveau-site">
+                    <option value="">Choisir un massif</option>
+                </select>
+
+                <div>
+                    <input
+                        type="text"
+                        id="nouveau-massif"
+                        placeholder="Ajouter un nouveau massif"
+                    >
+                    <button type="button" id="bouton-ajout-massif">
+                        Ajouter
+                    </button>
+                </div>
+
+                <label>Orientations</label>
+
+                <div id="orientations-nouveau-site">
+                    <label><input type="checkbox" value="N"> Nord</label>
+                    <label><input type="checkbox" value="NE"> Nord-Est</label>
+                    <label><input type="checkbox" value="E"> Est</label>
+                    <label><input type="checkbox" value="SE"> Sud-Est</label>
+                    <label><input type="checkbox" value="S"> Sud</label>
+                    <label><input type="checkbox" value="SO"> Sud-Ouest</label>
+                    <label><input type="checkbox" value="O"> Ouest</label>
+                    <label><input type="checkbox" value="NO"> Nord-Ouest</label>
+                                </div>
+
+                <label>Types de vol</label>
+                <div id="types-vol-nouveau-site">
+                    <label><input type="checkbox" value="Vol sur site"> Vol sur site</label>
+                    <label><input type="checkbox" value="Vol rando"> Vol rando</label>
+                    <label><input type="checkbox" value="Vol alpi"> Vol alpi</label>
+                </div>
+
+                
+
+            </section>
+            <section class="fiche-section">
+                <h2>Points GPS</h2>
+
+                <p>Choisis le type de point, renseigne son nom, puis clique sur la carte pour le positionner.</p>
+				<div id="carte-ajout-site"></div>
+                <label for="categorie-nouveau-point">Catégorie</label>
+                <select id="categorie-nouveau-point">
+                    <option value="decollage">Décollage</option>
+                    <option value="atterrissage">Atterrissage</option>
+                    <option value="autre">Autre point</option>
+                </select>
+
+                <div id="type-autre-container" hidden>
+    <label for="type-nouveau-point">Type de point</label>
+    <select id="type-nouveau-point">
+        <option value="">Choisir un type</option>
+    </select>
+
+    <div>
+        <input
+            type="text"
+            id="nouveau-type-point"
+            placeholder="Ajouter un nouveau type"
+        >
+        <button type="button" id="bouton-ajout-type-point">
+            Ajouter ce type
+        </button>
+    </div>
+</div>
+
+                <label for="nom-nouveau-point">Nom du point</label>
+                <input type="text" id="nom-nouveau-point">
+
+                
+
+                <p>Coordonnées sélectionnées :</p>
+                <p>
+                    Latitude : <span id="latitude-nouveau-point">—</span><br>
+                    Longitude : <span id="longitude-nouveau-point">—</span>
+                </p>
+
+                <label for="altitude-nouveau-point">Altitude (m)</label>
+                <input type="number" id="altitude-nouveau-point" step="1">
+
+                <button type="button" id="bouton-ajouter-point">
+                    Ajouter ce point
+                </button>
+
+               
+<h3>Points ajoutés</h3>
+<div id="liste-points-nouveau-site"></div>
+</section>
+
+<section class="fiche-section">
+    <h2>Randonnées</h2>
+
+    <label for="fichiers-gpx-site">Fichiers GPX</label>
+    <input
+        type="file"
+        id="fichiers-gpx-site"
+        accept=".gpx,application/gpx+xml"
+        multiple
+    >
+<label for="lien-visugpx-site">Lien VisuGPX</label>
+<input type="url" id="lien-visugpx-site">
+    <div id="liste-traces-nouveau-site"></div>
+</section>
+<section class="fiche-section">
+    <h2>Infos pratiques</h2>
+
+    <label for="marche-acces-site">Marche d'approche</label>
+    <textarea id="marche-acces-site" rows="5"></textarea>
+
+    <label for="infos-decollage-site">Décollage</label>
+    <textarea id="infos-decollage-site" rows="5"></textarea>
+
+    <label for="infos-atterrissage-site">Atterrissage</label>
+    <textarea id="infos-atterrissage-site" rows="5"></textarea>
+
+    <label for="infos-complementaires-site">Informations complémentaires</label>
+    <textarea id="infos-complementaires-site" rows="5"></textarea>
+
+    <label for="lien-web-site">En savoir plus sur le web</label>
+    <input type="url" id="lien-web-site">
+</section>
+            <p id="message-ajout-site"></p>
+
+            <button type="submit" id="bouton-enregistrer-site">
+                Enregistrer le site
+            </button>
+
+        </form>
+
+    </main>
+	<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script type="module" src="auth.js"></script>
+    <script type="module" src="modifier-site.js"></script>
+	<script type="module" src="protection-developpement.js"></script>
+
+</body>
+</html>
+

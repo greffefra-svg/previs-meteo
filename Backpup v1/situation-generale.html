@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vision globale</title>
+	
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div id="menu-principal"></div>
+<script src="menu.js"></script>
+
+    <h1>Vision globale</h1>
+
+<div class="vigilance">
+
+    <div class="vigilance-bloc">
+        <h3><span>⚠</span> Points de vigilance</h3>
+        <p>
+            Dépression, fronts nuageux, ligne de grain et précipitations,
+            vent fort, marais barométrique et risque d'orage,
+            situation caniculaire ?
+        </p>
+    </div>
+
+    <div class="vigilance-bloc">
+        <h3>Objectif de la prévision</h3>
+        <p>
+            Quelle est la tendance sur les prochains jours ?
+            Ai-je identifié des dangers ?
+        </p>
+    </div>
+
+    <div class="vigilance-conclusion">
+        → J'enchaîne sur les prévisions locales si les conditions semblent favorables.
+    </div>
+
+</div>
+	
+    <!-- 1. CARTE DES PRESSIONS -->
+
+    <h2>Carte des pressions</h2>
+
+    <div class="section-meteo">
+
+        <div class="carte-container">
+            <iframe src="https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=°C&metricWind=km/h&zoom=4&overlay=pressure&product=ecmwf&level=surface&lat=47.517&lon=2.549&pressure=true"
+            loading="lazy"></iframe>
+        </div>
+
+        <div class="bloc-texte">
+            <h3>A vérifier</h3>
+            <p>Quel est le niveau de pression sur mon site ?<br><br>
+Suis-je sous l'influence :<br>
+• d'un anticyclone ? (sec + couche d'inversion)<br>
+• d'une dépression ? (humide + perturbation)<br>
+• d'un marais barométrique ? (risque d'orage)</p>
+        </div>
+
+    </div>
+
+
+    <!-- 2. CARTE DU VENT AU SOL -->
+
+    <h2>Carte du vent au sol</h2>
+
+    <div class="section-meteo">
+
+        <div class="carte-container">
+            <iframe src="https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=°C&metricWind=km/h&zoom=4&overlay=wind&product=ecmwf&level=surface&lat=47.517&lon=2.549&pressure=true"
+            loading="lazy"></iframe>
+        </div>
+
+        <div class="bloc-texte">
+            <h3>A vérifier</h3>
+            <p>Force et orientation du vent ?<br>
+Au sol et en altitude ?<br>
+Le vent va des hautes pressions vers les basses pressions.<br>
+A : sens horaire<br>
+D : sens anti-horaire<br>
+Isobares serrées = vent fort<br>
+Isobares espacées = vent faible<br>
+Je remonte l’origine du vent. Ça me donne la masse d'air : chaude, froide, humide, sèche ...</p>
+        </div>
+
+    </div>
+
+
+    <!-- 3. CARTE DU VENT A 1500M -->
+
+    <h2>Carte du vent à 1500m</h2>
+
+    <div class="section-meteo">
+
+        <div class="carte-container">
+            <iframe src="https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=°C&metricWind=km/h&zoom=4&overlay=wind&product=ecmwf&level=850h&lat=47.517&lon=2.549&pressure=true"
+            loading="lazy"></iframe>
+        </div>
+
+        <div class="bloc-texte">
+            <h3>A vérifier</h3>
+            <p>Force et orientation du vent ?<br>
+Au sol et en altitude ?<br>
+Le vent va des hautes pressions vers les basses pressions.<br>
+A : sens horaire<br>
+D : sens anti-horaire<br>
+Isobares serrées = vent fort<br>
+Isobares espacées = vent faible<br>
+Je remonte l’origine du vent. Ça me donne la masse d'air : chaude, froide, humide, sèche ...</p>
+        </div>
+
+    </div>
+
+
+    <!-- 4. CARTE DU VENT A 3000M -->
+
+    <h2>Carte du vent à 3000m</h2>
+
+    <div class="section-meteo">
+
+        <div class="carte-container">
+            <iframe src="https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=°C&metricWind=km/h&zoom=4&overlay=wind&product=ecmwf&level=700h&lat=47.517&lon=2.549&pressure=true"
+            loading="lazy"></iframe>
+        </div>
+
+        <div class="bloc-texte">
+            <h3>A vérifier</h3>
+            <p>Force et orientation du vent ?<br>
+Au sol et en altitude ?<br>
+Le vent va des hautes pressions vers les basses pressions.<br>
+A : sens horaire<br>
+D : sens anti-horaire<br>
+Isobares serrées = vent fort<br>
+Isobares espacées = vent faible<br>
+Je remonte l’origine du vent. Ça me donne la masse d'air : chaude, froide, humide, sèche ...</p>
+        </div>
+
+    </div>
+
+
+    <!-- 5. CARTE NUAGES ET PRECIPITATIONS -->
+
+    <h2>Carte nuages et précipitations</h2>
+
+    <div class="section-meteo">
+
+        <div class="carte-container">
+            <iframe src="https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=°C&metricWind=km/h&zoom=4&overlay=clouds&product=ecmwf&level=surface&lat=47.517&lon=2.549&pressure=true"
+            loading="lazy"></iframe>
+        </div>
+
+        <div class="bloc-texte">
+            <h3>A vérifier</h3>
+            <p>Quel type de masse d'air impacte ma région de vol ?<br>
+• Polaire : froide, plus instable<br>
+• Tropicale : chaude, plus stable<br>
+• Continentale : sèche <br>
+• Océanique : humide<br>
+Impact sur la stabilité, l’humidité et laturbulence ressentie</p>
+        </div>
+
+    </div>
+
+
+    <!-- 6. CARTE DES FRONTS MET OFFICE -->
+
+    <h2>Carte des fronts – Met Office</h2>
+
+    <div class="section-meteo">
+
+        <div class="carte-container carte-metoffice">
+            <iframe
+                src="https://weather.metoffice.gov.uk/maps-and-charts/surface-pressure"
+                loading="lazy"
+                title="Cartes des fronts Met Office">
+            </iframe>
+        </div>
+
+        <div class="bloc-texte">
+            <h3>A vérifier</h3>
+            <p>Un front arrive-t-il sur mon site ?<br>
+Position et type ? (froid, chaud, occlus, ligne de grain)<br>
+Vitesse de déplacement ?<br>
+• Perpendiculaire aux isobares = rapide<br>
+• Parallèle aux isobares = lent et ondulatoire<br>
+Sens de déplacement global : ouest vers est.<br>
+            </p>
+        </div>
+
+    </div>
+	
+<!-- 7. CARTE DES FRONTS METEOCIEL -->
+
+<h2>Carte pression nuages et précipitations – Météociel GFS</h2>
+
+<div class="section-meteo">
+
+    <div class="carte-container pleine-largeur carte-meteociel">
+        <iframe
+            src="https://www.meteociel.fr/modeles/gfs/resume/3h.htm"
+            loading="lazy"
+            title="Prévisions GFS">
+        </iframe>
+    </div>
+
+    <div class="bloc-texte">
+        <h3>A vérifier</h3>
+        <p>
+            A comparer aux autres cartes plus haut
+        </p>
+    </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,50 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fiche de vol</title>
+
+    <link rel="stylesheet" href="style.css">
+	<link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+/>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+
+<body>
+
+    <div id="menu-principal"></div>
+    <script src="menu.js"></script>
+
+    <div class="entete-navigation-vol">
+
+    <h1 id="titre-vol">Fiche de vol</h1>
+
+        <div class="navigation-vol">
+    <button id="modifier-vol" class="bouton-action-vol" type="button" hidden>Modifier</button>
+<button id="supprimer-vol" class="bouton-action-vol" type="button" hidden>Supprimer</button>
+
+    <button id="vol-precedent" type="button"
+            aria-label="Vol précédent" title="Vol précédent">‹</button>
+
+    <button id="vol-suivant" type="button"
+            aria-label="Vol suivant" title="Vol suivant">›</button>
+</div>
+
+</div>
+<div id="zone-ajout-vol"></div>
+    <div id="fiche-vol">
+
+        <p>Chargement de la fiche...</p>
+
+    </div>
+
+    <script type="module" src="vol.js"></script>
+	<script type="module" src="auth.js"></script>
+	<script type="module" src="protection-developpement.js"></script>
+</body>
+</html>

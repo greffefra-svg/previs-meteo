@@ -1,0 +1,112 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fiche site de vol</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Leaflet -->
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    >
+</head>
+
+<body>
+
+    <div id="menu-principal"></div>
+    <script src="menu.js"></script>
+
+    <main id="fiche-site">
+
+                      <!-- En-tête de la fiche -->
+        <div class="entete-fiche-site">
+            <h1 id="nom-site">Chargement du site…</h1>
+
+            <!-- Actions du propriétaire -->
+            <div id="actions-site" hidden>
+                <button type="button" id="bouton-modifier-site">Modifier</button>
+                <button type="button" id="bouton-supprimer-site">Supprimer</button>
+            </div>
+        </div>
+
+        <!-- Présentation -->
+        <section class="fiche-section">
+            <h2>Présentation</h2>
+
+            <img id="photo-site" src="" alt="" hidden>
+
+            <p><strong>Massif :</strong> <span id="massif-site"></span></p>
+            <p><strong>Orientations :</strong> <span id="orientations-site"></span></p>
+			
+<p><strong>Types de vol :</strong> <span id="types-vol-site"></span></p>
+        </section>
+
+        <!-- Carte des points -->
+        <section class="fiche-section">
+            <h2>Carte du site</h2>
+           <div id="carte-fiche-site"></div>
+
+<div id="legende-carte-fiche-site">
+    <span><span class="legende-point decollage"></span> Décollage</span>
+    <span><span class="legende-point atterrissage"></span> Atterrissage</span>
+    <span><span class="legende-point autre"></span> Autre point</span>
+    <span><span class="legende-trace"></span> Randonnée GPX</span>
+</div>
+
+<p id="message-carte-fiche-site"></p>
+        </section>
+
+        <!-- Randonnée -->
+        <section class="fiche-section">
+            <h2>Randonnée</h2>
+            <div id="traces-site"></div>
+			 <p id="lien-visugpx-site"></p>
+        </section>
+
+        <!-- Informations pratiques -->
+        <section class="fiche-section">
+            <h2>Informations pratiques</h2>
+
+            <div id="bloc-marche-acces">
+                <h3>Accès à pied</h3>
+                <div id="marche-acces-site"></div>
+            </div>
+
+            <div id="bloc-infos-decollage">
+                <h3>Décollage</h3>
+                <div id="infos-decollage-site"></div>
+            </div>
+
+            <div id="bloc-infos-atterrissage">
+                <h3>Atterrissage</h3>
+                <div id="infos-atterrissage-site"></div>
+            </div>
+			<div id="bloc-infos-complementaires">
+    <h3>Informations complémentaires</h3>
+    <div id="infos-complementaires-site"></div>
+</div>
+           
+            <p id="lien-web-site"></p>
+            <p id="lien-meteo-site"></p>
+			<p id="message-infos-pratiques" hidden>
+    Aucune information pratique enregistrée pour ce site.
+</p>
+        </section>
+
+
+        <p id="message-fiche-site"></p>
+
+    </main>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script type="module" src="auth.js"></script>
+    <script type="module" src="fiche-site.js"></script>
+	<script type="module" src="protection-developpement.js"></script>
+
+</body>
+</html>

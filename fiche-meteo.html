@@ -1,0 +1,175 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vision locale</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div id="menu-principal"></div>
+    <script src="menu.js"></script>
+
+    <div class="entete-fiche-meteo">
+    <h1 id="titre-site-meteo">Chargement du site météo...</h1>
+
+    <button
+        id="bouton-modifier-site-meteo"
+        class="element-navigation"
+        type="button"
+        hidden>
+        Modifier le site
+    </button>
+</div>
+    <div class="vigilance">
+
+        <div class="vigilance-bloc">
+            <h3><span>⚠</span> Points de vigilance</h3>
+            <p>
+                Vent supérieur à 20 km/h, vent fort en altitude,
+                instabilité forte, risque d'orage et de surdéveloppement,
+                front en approche, canicule, risque de dust,
+                évolution défavorable sur la journée, mauvaise prévisibilité
+            </p>
+        </div>
+
+        <div class="vigilance-bloc">
+            <h3>Objectif de la prévision</h3>
+            <p>
+                Ai-je identifié des dangers sur mon site de vol ?
+                J'adapte mon projet de vol aux prévisions et à mon expérience :
+                site, créneau, plan de vol, objectifs et attentes.
+            </p>
+        </div>
+
+        <div class="vigilance-conclusion">
+            → Je prends la décision d'aller au décollage avec une vision claire des prévisions.
+        </div>
+
+    </div>
+
+    <h2>Météogramme Météoblue</h2>
+
+    <div class="section-meteo">
+
+        <div class="carte-container carte-container--meteogramme">
+            <iframe id="meteoblue-widget" title="Météogramme Météoblue"></iframe>
+        </div>
+
+        <div class="bloc-texte">
+            <h3>À vérifier</h3>
+            <p>
+                <em style="color: red;">
+                    ⚠ ATTENTION LES BLOQUEURS DE PUBLICITÉ PEUVENT EMPÊCHER L'AFFICHAGE DE CE WIDGET
+                </em>
+                <br><br>
+                LES NUAGES :<br>
+                Famille ? Étage ?<br>
+                Nuages convectifs ? Nuages advectifs ?<br>
+                Nuages dangereux ? Risque de surdéveloppement ?
+                Congestus, cumulonimbus,<br>
+                Précipitations ? Continues, localisées ?<br>
+                Fronts en approche ?
+            </p>
+        </div>
+
+    </div>
+
+    <div class="section-meteo section-air">
+
+        <div class="bloc-texte">
+            <h3>Prévisions aéronautiques</h3>
+            <p>
+                Accéder aux prévisions aéronautiques détaillées
+                de Météoblue pour le site choisi.
+            </p>
+
+            <button id="bouton-meteoblue-air" class="element-navigation" type="button">
+                Ouvrir Météoblue AIR
+            </button>
+        </div>
+
+        <div class="bloc-texte">
+            <h3>À vérifier</h3>
+            <p>
+                L'ÉVOLUTION :<br>
+                Point météo en 3 temps : 8h, 12h, 18h<br>
+                Évolution favorable ou défavorable ?<br>
+                Taux de prévisibilité ?<br>
+                Comparaison multimodèle ?
+            </p>
+        </div>
+
+    </div>
+
+    <h2>Prévisions AROME – Haute altitude - Météociel</h2>
+
+    <div class="section-meteo">
+
+        <div class="carte-container carte-meteociel2">
+            <iframe id="meteociel-widget"
+                loading="lazy"
+                title="Prévisions AROME haute altitude">
+            </iframe>
+        </div>
+
+        <div class="bloc-texte">
+            <h3>À vérifier</h3>
+            <p>
+                LE VENT :<br>
+                Quelle force ?<br>
+                Quelle orientation ?<br>
+                Vent régulier ?<br>
+                Fort écart max/mini = rafales, turbulences<br>
+                Vent fort en altitude ?<br>
+                Zones de cisaillement ?<br>
+                Évolution sur la journée ?
+            </p>
+        </div>
+
+    </div>
+
+    <h2>Vue en coupe – BaliseWatch</h2>
+
+    <div class="section-meteo">
+        <div class="carte-container pleine-largeur">
+            <iframe id="balisewatch-widget"
+                loading="lazy"
+                title="BaliseWatch – Vue en coupe">
+            </iframe>
+        </div>
+    </div>
+
+    <div class="bloc-texte">
+        <h3>À vérifier</h3>
+        <p>
+            LA CONVECTION :<br>
+            Ensoleillement ? Heure, exposition, saison ...<br>
+            Plafond, force, évolution ?<br>
+            Gradient de température ? Risque de surdéveloppement,
+            couche d'inversion ?<br>
+            Brises ? Canicule ? Suradiabatique et dust ?
+        </p>
+    </div>
+
+    <h2>Vue en coupe – Météo-Parapente</h2>
+
+    <div class="section-meteo">
+
+        <div class="carte-container pleine-largeur">
+            <iframe id="meteoparapente-widget"
+                loading="lazy"
+                title="Météo-Parapente – Vue en coupe">
+            </iframe>
+        </div>
+
+    </div>
+
+    <script type="module" src="fiche-meteo.js"></script>
+<script type="module" src="auth.js"></script>
+</body>
+</html>

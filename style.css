@@ -228,6 +228,7 @@ h2 {
     position: absolute;
     top: 100%;
     right: 0;
+    left: auto;
     min-width: 180px;
     background: rgba(0, 0, 0, 0.65);
     z-index: 1000;
@@ -298,8 +299,15 @@ body.page-accueil {
 }
 /* Hauteur spécifique de la carte Met Office */
 .carte-metoffice {
-    height: 900px;
+    height: 730px;
 }
+.carte-metoffice iframe {
+    width: 1080px;
+    height: 1950px;
+    max-width: none;
+    transform: translate(-50px, -340px);
+    transform-origin: top left;
+	}
 /* =====================================
    CARTE INTERACTIVE METEOCIEL GFS
 ===================================== */
@@ -427,5 +435,1916 @@ h1 {
     .vigilance {
         flex-direction: column;
         gap: 20px;
+    }
+}
+
+
+/* Sous-menu imbriqué – Vision locale */
+.sous-menu-deroulant {
+    display: block;
+}
+
+.sous-menu-deroulant > .sous-menu {
+    top: 0;
+    right: 100%;
+    left: auto;
+}
+
+/* =====================================
+   CALENDRIER DU CARNET DE VOL
+===================================== */
+
+#calendrier-vols {
+    background: white;
+    padding: 20px;
+    margin: 25px 0;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.calendrier-entete {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.calendrier-entete h2 {
+    margin: 0;
+    border: none;
+    padding: 0;
+    text-transform: capitalize;
+}
+
+.calendrier-entete button {
+    border: none;
+    background: rgba(0,0,0,0.08);
+    padding: 10px 16px;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.calendrier-entete button:hover {
+    background: rgba(0,0,0,0.15);
+}
+
+.grille-calendrier {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 5px;
+}
+
+.nom-jour {
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 0;
+}
+
+.jour-calendrier {
+    min-width: 0;
+    min-height: 65px;
+    border: 1px solid #e1e6eb;
+    background: #f4f6f8;
+    font-family: 'Montserrat', sans-serif;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+
+.jour-calendrier:hover {
+    background: #e8eef2;
+}
+
+.jour-calendrier.vide {
+    visibility: hidden;
+}
+
+.jour-avec-vol {
+    background: #e3eee9;
+    border-color: #a9c7b8;
+    font-weight: 600;
+}
+
+.indicateur-vol {
+    font-size: 10px;
+    color: #326b50;
+}
+
+.jour-selectionne {
+    border: 2px solid #326b50;
+    background: #d4e5dc;
+}
+
+#liste-vols {
+    margin: 30px 0;
+}
+
+.vol-calendrier {
+    background: white;
+    padding: 15px 20px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+}
+
+.vol-calendrier strong,
+.vol-calendrier span,
+.vol-calendrier small {
+    display: block;
+}
+
+.vol-calendrier span {
+    margin-top: 5px;
+}
+
+.vol-calendrier small {
+    margin-top: 5px;
+    color: #666;
+}
+
+@media (max-width: 600px) {
+
+    #calendrier-vols {
+        padding: 10px;
+    }
+
+    .grille-calendrier {
+        gap: 2px;
+    }
+
+    .jour-calendrier {
+        min-height: 52px;
+        font-size: 12px;
+    }
+
+    .indicateur-vol {
+        font-size: 9px;
+    }
+}
+
+/* =====================================
+   COULEURS DES TYPES DE MONTEE
+===================================== */
+
+/* Rando et mixte */
+.jour-rando {
+    background: #d4e5dc;
+    border-color: #a9c7b8;
+}
+
+/* Motorisé et petite marche d'approche */
+.jour-motorise {
+    background: #f8e2c8;
+    border-color: #e8bd8d;
+}
+
+/* Alpinisme */
+.jour-alpi {
+    background: #d9eaf5;
+    border-color: #a9cce3;
+}
+
+/* Plusieurs types de montée le même jour */
+.indicateurs-montee {
+    display: flex;
+    gap: 4px;
+    justify-content: center;
+    align-items: center;
+}
+
+.indicateur-montee {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.indicateur-rando {
+    background: #4b8b68;
+}
+
+.indicateur-motorise {
+    background: #e49a43;
+}
+
+.indicateur-alpi {
+    background: #65a9d1;
+}
+/* =====================================
+   LEGENDE DES TYPES DE MONTEE
+===================================== */
+
+.legende-montee {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+    margin: -10px 0 30px;
+    font-size: 12px;
+    color: #555;
+}
+
+.legende-montee span {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.pastille-legende {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+}
+
+.legende-rando {
+    background: #d4e5dc;
+}
+
+.legende-motorise {
+    background: #f8e2c8;
+}
+
+.legende-alpi {
+    background: #d9eaf5;
+}
+/* Liens des fiches de vol */
+
+a.vol-calendrier {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+}
+
+
+/* =====================================
+   FICHE INDIVIDUELLE DE VOL
+===================================== */
+
+#fiche-vol {
+    margin: 25px 0;
+}
+
+/* En-tête : date, numéro et site */
+
+.fiche-entete {
+    margin: 0 0 25px;
+    color: #666;
+    font-size: 14px;
+}
+
+.fiche-entete p {
+    margin: 0;
+}
+
+/* Blocs principaux */
+
+.fiche-section {
+    background: white;
+    padding: 20px 25px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+}
+
+.fiche-section h2 {
+    margin: 0 0 20px;
+}
+
+/* Informations en trois colonnes */
+
+.infos-vol,
+.infos-randonnee {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.infos-vol > div,
+.infos-randonnee > div {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.infos-vol strong,
+.infos-randonnee strong,
+.info-complementaire strong {
+    color: #24445c;
+    font-size: 13px;
+}
+
+.infos-vol span,
+.infos-randonnee span {
+    font-size: 15px;
+}
+
+/* Particularités et compagnons */
+
+.info-complementaire {
+    border-top: 1px solid #e5e9ec;
+    margin-top: 20px;
+    padding-top: 15px;
+}
+
+.info-complementaire p,
+.info-complementaire span {
+    display: block;
+    margin: 7px 0 0;
+    font-size: 14px;
+}
+
+/* Zone photos */
+
+#photos-vol {
+    min-height: 80px;
+}
+
+/* Zone trace */
+
+#carte-trace {
+    min-height: 300px;
+    background: #f4f6f8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #777;
+}
+
+.infos-trace {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.infos-trace > div {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.infos-trace strong {
+    color: #24445c;
+    font-size: 13px;
+}
+
+/* Adaptation mobile */
+
+@media (max-width: 650px) {
+
+    .fiche-section {
+        padding: 15px;
+    }
+
+    .infos-vol,
+    .infos-randonnee {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .infos-trace {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* =====================================
+   CONNEXION AU SITE
+===================================== */
+
+#auth-site {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 10000;
+    font-family: 'Montserrat', sans-serif;
+}
+
+#auth-bouton {
+    background: #24445c;
+    color: white;
+    border: none;
+    padding: 11px 20px;
+    border-radius: 0px;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+
+#auth-fenetre {
+    position: absolute;
+    bottom: 55px;
+    right: 0;
+    width: 260px;
+    padding: 20px;
+    background: white;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+    border-radius: 0px;
+}
+
+#auth-fenetre[hidden] {
+    display: none;
+}
+
+#auth-fenetre h3 {
+    margin: 0 0 15px;
+    color: #24445c;
+}
+
+#auth-formulaire {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#auth-formulaire input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccd5dc;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+#auth-formulaire button {
+    background: #24445c;
+    color: white;
+    border: none;
+    padding: 10px;
+    border-radius: 0px;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+#auth-message {
+    margin: 0;
+    font-size: 12px;
+    color: #b33;
+}
+
+/* =====================================
+   VISIONNEUSE PHOTOS – CARNET DE VOL
+===================================== */
+
+.visionneuse-photos {
+    width: 100%;
+}
+
+.visionneuse-photos > a {
+    display: block;
+    width: 100%;
+    text-align: center;
+}
+
+#photo-principale {
+    display: block;
+    width: 100%;
+    max-height: 75vh;
+    object-fit: contain;
+}
+#photo-site {
+    display: block;
+    width: 100%;
+    max-height: 75vh;
+    object-fit: contain;
+}
+.miniatures-photos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.miniature-photo {
+    width: 110px;
+    height: 80px;
+    padding: 0;
+    border: 2px solid transparent;
+    background: transparent;
+    cursor: pointer;
+    overflow: hidden;
+}
+
+.miniature-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.miniature-photo.active {
+    border-color: #e5a23b;
+}
+
+.import-photos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+/* =====================================
+   BOUTONS D'IMPORTATION DES PHOTOS
+===================================== */
+
+.import-photos button {
+    display: inline-block;
+    padding: 11px 20px;
+    background-color: #24445c;
+    color: white;
+    text-decoration: none;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    border: none;
+    border-radius: 0;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.import-photos button:hover {
+    background-color: #32617f;
+}
+
+.import-photos button:disabled {
+    opacity: 0.55;
+    cursor: wait;
+}
+
+/* Boutons Google Photos */
+
+#zone-google-photos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    width: 100%;
+}
+
+/* Message d'importation */
+
+#message-photos {
+    flex: 1 1 100%;
+    margin: 5px 0 0;
+    font-size: 13px;
+    color: #555;
+}
+
+/* =====================================
+   SÉLECTION DE LA PHOTO PRINCIPALE
+===================================== */
+
+.miniature-photo-container {
+    position: relative;
+}
+
+.definir-photo-principale {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    width: 15px;
+    height: 15px;
+    padding: 0;
+    border: 1.5px solid white;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.35);
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+    line-height: 19px;
+    text-align: center;
+    cursor: pointer;
+    z-index: 2;
+}
+
+.definir-photo-principale.selectionnee {
+    background: #1685d5;
+    border-color: #1685d5;
+    color: white;
+}
+
+/* =====================================
+   NAVIGATION ENTRE LES FICHES DE VOL
+===================================== */
+
+.entete-navigation-vol {
+    max-width: 1300px;
+    margin: 25px auto;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.entete-navigation-vol h1 {
+    margin: 0;
+}
+
+.navigation-vol {
+    display: flex;
+    gap: 8px;
+}
+
+.navigation-vol button {
+    width: 42px;
+    height: 42px;
+    border: none;
+    border-radius: 0;
+    background: #24445c;
+    color: white;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 30px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.navigation-vol button:hover:not(:disabled) {
+    background: #32617f;
+}
+
+.navigation-vol button:disabled {
+    opacity: 0.25;
+    cursor: default;
+}
+.entete-navigation-vol {
+    border-bottom: 1px solid #ccc;
+    padding-bottom: 12px;
+}
+
+.entete-navigation-vol h1 {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+
+/* =====================================
+   TABLEAU DE TOUS LES VOLS
+===================================== */
+
+.tableau-vols {
+    background: white;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+    overflow: hidden;
+}
+
+.entete-tableau-vols,
+.ligne-tableau-vol {
+    display: grid;
+    grid-template-columns: 110px 120px 2fr 1fr;
+    align-items: center;
+    gap: 15px;
+    padding: 13px 18px;
+}
+
+.entete-tableau-vols {
+    background: #24445c;
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.ligne-tableau-vol {
+    color: #333;
+    text-decoration: none;
+    font-size: 13px;
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+}
+
+.ligne-tableau-vol:hover {
+    filter: brightness(0.96);
+}
+
+.ligne-tableau-vol:last-child {
+    border-bottom: none;
+}
+
+/* Adaptation mobile */
+
+@media (max-width: 650px) {
+
+    .entete-tableau-vols,
+    .ligne-tableau-vol {
+        grid-template-columns: 65px 85px minmax(0, 1fr);
+        gap: 8px;
+        padding: 12px 8px;
+        font-size: 11px;
+    }
+
+    .entete-tableau-vols span:last-child,
+    .ligne-tableau-vol span:last-child {
+        display: none;
+    }
+}
+
+
+#bouton-import-igc {
+    display: inline-block;
+    padding: 11px 20px;
+    background-color: #24445c;
+    color: white;
+    text-decoration: none;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    border: none;
+    border-radius: 0;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+#bouton-import-igc:hover {
+    background-color: #32617f;
+}
+
+#bouton-import-igc:disabled {
+    opacity: 0.55;
+    cursor: wait;
+}
+#bouton-effacer-igc {
+    display: inline-block;
+    padding: 11px 20px;
+    background-color: #24445c;
+    color: white;
+    text-decoration: none;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    border: none;
+    border-radius: 0;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+#bouton-effacer-igc:hover {
+    background-color: #32617f;
+}
+
+#bouton-effacer-igc:disabled {
+    opacity: 0.55;
+    cursor: wait;
+}
+#carte-trace {
+    width: 100%;
+    height: 450px;
+    margin: 20px 0;
+    border-radius: 0;
+}
+/* =====================================
+   BLOC INFORMATIONS PERSONNELLES
+===================================== */
+
+
+
+.bloc-prive .recit-vol {
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid #e5e9ec;
+    line-height: 1.7;
+}
+
+.bloc-prive .recit-vol h3 {
+    margin: 0 0 12px;
+    color: #24445c;
+    font-size: 15px;
+}
+
+.bloc-prive .recit-vol p {
+    margin: 0;
+    white-space: pre-line;
+    font-size: 14px;
+}
+
+.bloc-prive .liens-vol-prives {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.bloc-prive .liens-vol-prives a {
+    display: inline-block;
+    padding: 9px 14px;
+    background: #24445c;
+    color: white;
+    text-decoration: none;
+    font-size: 13px;
+    transition: background-color 0.2s ease;
+}
+
+.bloc-prive .liens-vol-prives a:hover {
+    background: #32617f;
+}
+
+/* FENETRE AJOUT DE VOL */
+
+#ouvrir-ajout-vol {
+    background: #24445c;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.fenetre-ajout-vol {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    padding: 20px;
+}
+
+.fenetre-ajout-vol[hidden] {
+    display: none;
+}
+
+.contenu-fenetre-ajout-vol {
+    position: relative;
+    background: white;
+    width: 100%;
+    max-width: 700px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 25px;
+    box-sizing: border-box;
+}
+
+.fermer-fenetre {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    border: none;
+    background: none;
+    font-size: 28px;
+    cursor: pointer;
+}
+/* ENTETE CARNET DE VOL */
+
+.entete-carnet-vol {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin: 25px auto;
+    padding: 0 20px 12px;
+    border-bottom: 1px solid #ccc;
+}
+
+.entete-carnet-vol h1 {
+    margin: 0;
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+/* FORMULAIRE D'AJOUT DE VOL */
+
+.contenu-fenetre-ajout-vol h2 {
+    margin: 0 40px 25px 0;
+    border-bottom: 2px solid #0077cc;
+    padding-bottom: 8px;
+}
+
+#formulaire-ajout-vol > label,
+#champs-randonnee > label {
+    display: block;
+    margin: 16px 0 6px;
+    font-size: 14px;
+    font-weight: 400;
+    color: #333;
+}
+
+#formulaire-ajout-vol > input,
+#formulaire-ajout-vol select,
+#champs-randonnee input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccd5dc;
+    background: white;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+#formulaire-ajout-vol fieldset {
+    margin: 20px 0;
+    padding: 12px 15px;
+    border: 1px solid #d5e1e9;
+}
+
+#formulaire-ajout-vol legend {
+    padding: 0 6px;
+    color: #24445c;
+    font-size: 14px;
+    font-weight: 400;
+}
+
+.choix-formulaire {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 5px 15px 5px 0;
+    font-size: 13px;	
+    font-weight: 400;
+}
+
+#champs-randonnee {
+    margin: 20px 0;
+}
+
+#champs-randonnee h3 {
+    margin: 0 0 10px;
+    color: #333;
+    font-size: 15px;
+    font-weight: 400;
+}
+#formulaire-ajout-vol select,
+#formulaire-ajout-vol select option {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    font-weight: 400 !important;
+    color: #333;
+}
+.navigation-vol button.bouton-action-vol {
+    width: auto;
+    min-width: 100px;
+    height: auto;
+    padding: 11px 20px;
+
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: normal;
+
+    cursor: pointer;
+}
+#enregistrer-vol {
+    display: inline-block;
+    padding: 11px 20px;
+    background-color: #24445c;
+    color: white;
+    text-decoration: none;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    border: none;
+    border-radius: 0;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+	margin-top: 10px;
+}
+
+#enregistrer-vol:hover:not(:disabled) {
+    background-color: #32617f;
+}
+
+#enregistrer-vol:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+/* Carte des points d'un site */
+#carte-fiche-site {
+    width: 100%;
+    height: 500px;
+    border-radius: 8px;
+    margin-top: 15px;
+}
+/* Carte de sélection des points GPS */
+#carte-ajout-site {
+    width: 100%;
+    height: 500px;
+    border-radius: 8px;
+    margin-top: 15px;
+}
+
+/* Marqueurs en forme d'épingle sur la carte des sites */
+
+/* Marqueurs classiques en forme de goutte */
+.marqueur-site {
+    width: 26px;
+    height: 26px;
+    border: 2px solid white;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+}
+
+.marqueur-site span {
+    width: 8px;
+    height: 8px;
+    background-color: white;
+    border-radius: 50%;
+}
+
+.marqueur-decollage {
+    background-color: #16a34a;
+}
+
+.marqueur-atterrissage {
+    background-color: #2563eb;
+}
+
+.marqueur-autre {
+    background-color: #ea580c;
+}
+
+
+/* Légende de la carte */
+#legende-carte-fiche-site {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+    margin: 12px 0;
+}
+
+#legende-carte-fiche-site > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 14px;
+}
+
+.legende-point {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+}
+
+.legende-point.decollage {
+    background-color: #16a34a;
+}
+
+.legende-point.atterrissage {
+    background-color: #2563eb;
+}
+
+.legende-point.autre {
+    background-color: #ea580c;
+}
+
+.legende-trace {
+    display: inline-block;
+    width: 24px;
+    border-top: 4px solid #d35400;
+}
+
+/* =====================================
+   FORMULAIRES DES SITES DE VOL
+===================================== */
+
+#formulaire-ajout-site {
+    margin: 25px 0;
+}
+
+/* Titres des sections */
+
+#formulaire-ajout-site .fiche-section h2 {
+    color: #24445c;
+    font-size: 21px;
+    font-weight: 500;
+    border-bottom: 1px solid #d5e1e9;
+    padding-bottom: 10px;
+    margin-bottom: 25px;
+}
+
+/* Libellés */
+
+#formulaire-ajout-site label {
+    display: block;
+    margin: 17px 0 7px;
+    color: #24445c;
+    font-size: 14px;
+}
+
+/* Champs de saisie */
+
+#formulaire-ajout-site input[type="text"],
+#formulaire-ajout-site input[type="number"],
+#formulaire-ajout-site select {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 550px;
+    padding: 11px 12px;
+    border: 1px solid #ccd5dc;
+    background: white;
+    color: #333;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+#formulaire-ajout-site input:focus,
+#formulaire-ajout-site select:focus {
+    outline: none;
+    border-color: #32617f;
+    box-shadow: 0 0 0 2px rgba(50, 97, 127, 0.12);
+}
+
+/* Champs d'importation de fichiers */
+
+#formulaire-ajout-site input[type="file"] {
+    display: block;
+    max-width: 100%;
+    margin: 8px 0 20px;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+/* Orientations */
+
+#orientations-nouveau-site {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    margin: 12px 0 20px;
+}
+
+#orientations-nouveau-site label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0;
+    font-size: 13px;
+    color: #333;
+}
+
+#orientations-nouveau-site input {
+    accent-color: #24445c;
+}
+
+
+/* Boutons des formulaires des sites */
+
+#formulaire-ajout-site button {
+    display: inline-block;
+    padding: 11px 20px;
+    background-color: #24445c;
+    color: white;
+    text-decoration: none;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    border: none;
+    border-radius: 0;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+#formulaire-ajout-site button:hover:not(:disabled) {
+    background-color: #32617f;
+}
+
+#formulaire-ajout-site button:disabled {
+    opacity: 0.55;
+    cursor: wait;
+}
+
+
+#formulaire-ajout-site button:disabled {
+    opacity: 0.55;
+    cursor: wait;
+}
+
+/* Carte de sélection GPS */
+
+#carte-ajout-site {
+    width: 100%;
+    height: 500px;
+    margin: 15px 0 25px;
+}
+
+/* Coordonnées sélectionnées */
+
+#formulaire-ajout-site p {
+    line-height: 1.6;
+}
+
+/* Listes des points et des randonnées */
+
+#liste-points-nouveau-site,
+#liste-traces-nouveau-site {
+    margin-top: 20px;
+}
+
+#liste-points-nouveau-site > div,
+#liste-traces-nouveau-site > div {
+    background: #f4f6f8;
+    border: 1px solid #e1e6eb;
+    padding: 15px;
+    margin-bottom: 10px;
+}
+
+/* Points GPS */
+
+#liste-points-nouveau-site > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+#liste-points-nouveau-site p {
+    flex: 1 1 300px;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* Randonnées GPX */
+
+#liste-traces-nouveau-site > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 15px;
+}
+
+#liste-traces-nouveau-site strong {
+    flex: 1 1 100%;
+    color: #24445c;
+    font-size: 14px;
+}
+
+#liste-traces-nouveau-site label {
+    margin: 5px 0;
+    font-size: 12px;
+}
+
+#liste-traces-nouveau-site input {
+    width: 100px;
+    padding: 8px;
+    border: 1px solid #ccd5dc;
+    font-family: inherit;
+}
+
+/* Bouton principal d'enregistrement */
+
+#bouton-enregistrer-site {
+    padding: 13px 25px;
+    margin: 10px 0 30px;
+    background: #24445c;
+    color: white;
+    border: none;
+    font-family: inherit;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+#bouton-enregistrer-site:hover:not(:disabled) {
+    background: #32617f;
+}
+
+/* Messages */
+
+#message-ajout-site {
+    margin: 20px 0;
+    font-size: 14px;
+    color: #555;
+}
+
+/* Adaptation mobile */
+
+@media (max-width: 650px) {
+
+    #formulaire-ajout-site .fiche-section {
+        padding: 15px;
+    }
+
+    #carte-ajout-site {
+        height: 380px;
+    }
+
+    #liste-points-nouveau-site > div,
+    #liste-traces-nouveau-site > div {
+        padding: 12px;
+    }
+
+    #liste-points-nouveau-site p {
+        flex-basis: 100%;
+    }
+}
+/* Boutons de gestion de la fiche site */
+
+#actions-site {
+    display: flex;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+#actions-site button {
+    display: inline-block;
+    padding: 11px 20px;
+    background-color: #24445c;
+    color: white;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    border: none;
+    border-radius: 0;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+#actions-site button:hover:not(:disabled) {
+    background-color: #32617f;
+}
+
+#actions-site button:disabled {
+    opacity: 0.55;
+    cursor: wait;
+}
+/* En-tête de la fiche site */
+
+.entete-fiche-site {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    border-bottom: 1px solid #ccc;
+    margin: 25px auto;
+padding: 0 20px 12px;
+}
+
+.entete-fiche-site h1 {
+    margin: 0;
+    border-bottom: none;
+}
+
+/* Boutons de gestion */
+
+#actions-site {
+    display: flex;
+    gap: 10px;
+    margin: 0;
+}
+
+#actions-site[hidden] {
+    display: none;
+}
+
+#actions-site button {
+    display: inline-block;
+    padding: 11px 20px;
+    background-color: #24445c;
+    color: white;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    border: none;
+    border-radius: 0;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+#actions-site button:hover:not(:disabled) {
+    background-color: #32617f;
+}
+
+#actions-site button:disabled {
+    opacity: 0.55;
+    cursor: wait;
+}
+
+/* Fenêtres des marqueurs de la carte des sites */
+
+.leaflet-popup.popup-site .leaflet-popup-content-wrapper {
+    border-radius: 0;
+    padding: 5px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.leaflet-popup.popup-site .leaflet-popup-content {
+    margin: 12px 15px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.popup-site-contenu strong {
+    color: #24445c;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.popup-site-contenu p {
+    margin: 5px 0;
+}
+
+.lien-popup-site {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 8px 12px;
+    background-color: #24445c;
+    color: white !important;
+    text-decoration: none;
+    font-size: 12px;
+    transition: background-color 0.2s ease;
+}
+
+.lien-popup-site:hover {
+    background-color: #32617f;
+}
+/* Types de vol */
+
+#types-vol-nouveau-site {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 10px 22px;
+    margin: 12px 0 20px;
+}
+
+#types-vol-nouveau-site label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0;
+    font-size: 13px;
+    color: #333;
+    white-space: nowrap;
+}
+
+#types-vol-nouveau-site input {
+    accent-color: #24445c;
+}
+#formulaire-ajout-site input[type="file"]::file-selector-button {
+    background: #24445c;
+    color: white;
+    border: none;
+    padding: 9px 16px;
+    margin-right: 12px;
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+#formulaire-ajout-site input[type="file"]::file-selector-button:hover {
+    background: #345d78;
+}
+/* Titre et bouton de la page Sites de vol */
+
+
+.titre-sites-vol h1 {
+    margin: 0;
+}
+
+.navigation-vol a {
+    display: inline-block;
+    padding: 11px 20px;
+    background-color: #24445c;
+    color: white;
+    text-decoration: none;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    border: none;
+    border-radius: 0;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.navigation-vol a:hover {
+    background-color: #32617f;
+}
+
+.navigation-vol a[hidden] {
+    display: none;
+}
+
+/* =====================================
+   AJOUT D'UNE NOUVELLE VOILE
+===================================== */
+
+#ajout-nouvelle-voile {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-top: 10px;
+}
+
+#nouvelle-voile {
+    flex: 1;
+    min-width: 180px;
+    box-sizing: border-box;
+    padding: 11px 12px;
+    border: 1px solid #ccd5dc;
+    background: white;
+    color: #333;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+}
+
+#ajouter-voile {
+    display: inline-block;
+    padding: 11px 20px;
+    background-color: #24445c;
+    color: white;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    border: none;
+    border-radius: 0;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+#ajouter-voile:hover {
+    background-color: #32617f;
+}
+
+@media (max-width: 600px) {
+    #ajout-nouvelle-voile {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+#recit-vol {
+    width: 100%;
+    box-sizing: border-box;
+    display: block;
+}
+/* =====================================
+   LISTE DES SITES PAR MASSIF
+===================================== */
+
+#liste-sites-massifs {
+    margin-top: 35px;
+}
+
+.groupe-massif {
+    border-bottom: 1px solid #ccc;
+    padding: 12px 5px;
+}
+
+.groupe-massif summary {
+    cursor: pointer;
+    font-weight: 400;
+    font-size: 1.1em;
+    padding: 5px;
+}
+
+.groupe-massif summary:hover {
+    color: #527b91;
+}
+
+.groupe-massif ul {
+    list-style: none;
+    padding-left: 25px;
+    margin: 12px 0 5px;
+}
+
+.groupe-massif li {
+    padding: 5px 0;
+}
+
+.groupe-massif a {
+    text-decoration: none;
+}
+
+.groupe-massif a:hover {
+    text-decoration: underline;
+}
+.groupe-massif a,
+.groupe-massif a:visited {
+    color: inherit;
+    text-decoration: none;
+}
+
+.groupe-massif a:hover {
+    color: #527b91;
+    text-decoration: underline;
+}
+
+/* GESTION DES MÉDIAS DU VOL */
+
+.gestion-medias {
+    margin-top: 25px;
+}
+
+.gestion-medias button.bouton-suppression-media {
+    display: inline-block;
+    padding: 11px 20px;
+    margin: 8px 10px 0 0;
+
+    background-color: #24445c;
+    color: white;
+
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+
+    border: none;
+    border-radius: 0;
+    cursor: pointer;
+
+    transition: background-color 0.2s ease;
+}
+
+.gestion-medias button.bouton-suppression-media:hover {
+    background-color: #32617f;
+}
+/* IMPORTATION DES PHOTOS */
+
+.champ-fichier-photos {
+    display: block;
+    width: 100%;
+    margin: 8px 0 18px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+}
+
+.champ-fichier-photos::file-selector-button {
+    padding: 11px 20px;
+    margin-right: 12px;
+    background-color: #24445c;
+    color: white;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    border: none;
+    border-radius: 0;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.champ-fichier-photos::file-selector-button:hover {
+    background-color: #32617f;
+}
+
+button.bouton-import-photos {
+    display: inline-block;
+    padding: 11px 20px;
+    margin: 8px 10px 18px 0;
+    background-color: #24445c;
+    color: white;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    border: none;
+    border-radius: 0;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+button.bouton-import-photos:hover {
+    background-color: #32617f;
+}
+
+button.bouton-import-photos:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* =====================================
+   CARTE VISION LOCALE
+===================================== */
+
+.entete-vision-locale {
+    display: flex;
+    justify-content: flex-end;
+    margin: 20px 0;
+}
+
+#carte-vision-locale {
+    width: 100%;
+    height: 600px;
+    border-radius: 4px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    z-index: 1;
+}
+
+#message-carte-meteo {
+    margin-top: 15px;
+    color: #24445c;
+}
+
+/* Marqueurs météo */
+
+.marqueur-meteo-conteneur {
+    background: transparent;
+    border: none;
+}
+
+.marqueur-meteo {
+    width: 22px;
+    height: 22px;
+    background: #24445c;
+    border: 2px solid white;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.marqueur-meteo span {
+    width: 7px;
+    height: 7px;
+    background: white;
+    border-radius: 50%;
+    transform: rotate(45deg);
+}
+
+/* =====================================
+   FORMULAIRE POPUP VISION LOCALE
+===================================== */
+
+.formulaire-popup-meteo {
+    min-width: 290px;
+    color: #24445c;
+    font-family: Montserrat, sans-serif;
+}
+
+.formulaire-popup-meteo h3 {
+    margin: 0 0 15px;
+    color: #24445c;
+}
+
+.formulaire-popup-meteo label {
+    display: block;
+    margin: 10px 0 5px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.formulaire-popup-meteo input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #cbd5dc;
+    border-radius: 3px;
+    font-family: Montserrat, sans-serif;
+    font-size: 13px;
+}
+
+.formulaire-popup-meteo input:focus {
+    outline: none;
+    border-color: #24445c;
+}
+
+.coordonnees-popup {
+    display: flex;
+    gap: 10px;
+}
+
+.coordonnees-popup > div {
+    flex: 1;
+    min-width: 0;
+}
+
+.actions-popup-meteo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 15px;
+}
+
+.actions-popup-meteo button {
+    cursor: pointer;
+}
+
+.actions-popup-meteo button:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
+
+.message-popup-meteo {
+    margin: 10px 0 0;
+    font-size: 12px;
+    color: #b33a32;
+}
+
+.leaflet-popup-content {
+    margin: 15px;
+}
+
+.leaflet-popup-content-wrapper {
+    border-radius: 5px;
+}
+
+@media (max-width: 480px) {
+    .formulaire-popup-meteo {
+        min-width: 240px;
+    }
+
+    .leaflet-popup-content {
+        margin: 12px;
+    }
+}
+.formulaire-popup-meteo textarea {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #cbd5dc;
+    border-radius: 3px;
+    font-family: Montserrat, sans-serif;
+    font-size: 12px;
+    resize: vertical;
+}
+
+.formulaire-popup-meteo textarea:focus {
+    outline: none;
+    border-color: #24445c;
+}
+/* POPUP SITE METEO SUR LA FICHE */
+
+.popup-site-meteo-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+    background: rgba(0, 0, 0, 0.55);
+    overflow-y: auto;
+}
+
+.popup-site-meteo-overlay .formulaire-popup-meteo {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 430px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 20px;
+    background: white;
+    border-radius: 5px;
+}
+/* =====================================
+   ENTÊTE FICHE MÉTÉO
+===================================== */
+
+.entete-fiche-meteo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    border-bottom: 1px solid #ccc;
+    margin: 25px auto;
+    padding: 0 20px 12px;
+}
+
+.entete-fiche-meteo h1 {
+    margin: 0;
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+@media (max-width: 600px) {
+    .entete-fiche-meteo {
+        flex-wrap: wrap;
+    }
+}
+.entete-fiche-meteo .element-navigation {
+    background-color: #24445c;
+    font-weight: 400;
+}
+
+.entete-fiche-meteo .element-navigation:hover {
+    background-color: #32617f;
+}
+
+/* =====================================
+   ENTÊTE VISION LOCALE
+===================================== */
+
+.entete-vision-locale {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    border-bottom: 1px solid #ccc;
+    margin: 25px auto;
+    padding: 0 20px 12px;
+}
+
+.entete-vision-locale h1 {
+    margin: 0;
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.entete-vision-locale .element-navigation {
+    background-color: #24445c;
+    font-weight: 400;
+}
+
+.entete-vision-locale .element-navigation:hover {
+    background-color: #32617f;
+}
+
+@media (max-width: 600px) {
+    .entete-vision-locale {
+        flex-wrap: wrap;
     }
 }

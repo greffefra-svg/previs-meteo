@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carnet de vol</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div id="menu-principal"></div>
+    <script src="menu.js"></script>
+
+    <div class="entete-carnet-vol">
+    <h1>Carnet de vol</h1>
+    <div class="navigation-vol">
+    <button
+        id="ajouter-vol"
+        class="bouton-action-vol"
+        type="button"
+        hidden
+    >
+        + Ajouter un vol
+    </button>
+</div>
+</div>
+	
+	<div class="legende-montee">
+
+    <span><i class="pastille-legende legende-rando"></i> Vol rando</span>
+
+    <span><i class="pastille-legende legende-motorise"></i> Vol sur site</span>
+
+    <span><i class="pastille-legende legende-alpi"></i> Vol alpi</span>
+
+	</div>
+	
+    <div id="calendrier-vols"></div>
+
+    <div id="liste-vols"></div>
+
+    <script type="module" src="supabase.js"></script>
+<script type="module" src="auth.js"></script>
+<script type="module" src="protection-developpement.js"></script>
+</body>
+</html>

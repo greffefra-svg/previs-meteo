@@ -1,0 +1,50 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vision locale</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Bibliothèque cartographique Leaflet -->
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    >
+</head>
+
+<body>
+
+    <div id="menu-principal"></div>
+    <script src="menu.js"></script>
+
+    <div class="entete-vision-locale">
+    <h1>Vision locale</h1>
+
+    <button
+        id="bouton-ajouter-site-meteo"
+        class="element-navigation"
+        type="button"
+        hidden
+    >
+        Ajouter un site
+    </button>
+</div>
+
+    <p>
+        Sélectionner un site sur la carte pour consulter ses prévisions météo.
+    </p>
+
+</div>
+
+    <div id="carte-vision-locale"></div>
+
+    <p id="message-carte-meteo"></p>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script type="module" src="vision-locale.js"></script>
+<script type="module" src="auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,905 @@
+import { supabase } from "./supabase-client.js";
+
+const fiche = document.getElementById("fiche-vol");
+const titre = document.getElementById("titre-vol");
+
+const parametres = new URLSearchParams(window.location.search);
+const volId = parametres.get("id");
+
+
+// =====================================
+// NAVIGATION ENTRE LES VOLS
+// =====================================
+
+async function preparerNavigationVol() {
+
+    const boutonPrecedent = document.getElementById("vol-precedent");
+    const boutonSuivant = document.getElementById("vol-suivant");
+
+    if (!boutonPrecedent || !boutonSuivant) return;
+
+    const { data: vols, error } = await supabase
+        .from("vols")
+        .select("id, date, numero_vol")
+        .order("date", { ascending: true })
+        .order("numero_vol", { ascending: true });
+
+    if (error) {
+        console.error("Erreur de chargement de la navigation :", error);
+        boutonPrecedent.disabled = true;
+        boutonSuivant.disabled = true;
+        return;
+    }
+
+    const indexActuel = (vols || []).findIndex(vol => vol.id === volId);
+
+    if (indexActuel === -1) {
+        boutonPrecedent.disabled = true;
+        boutonSuivant.disabled = true;
+        return;
+    }
+
+    const precedent = vols[indexActuel - 1];
+    const suivant = vols[indexActuel + 1];
+
+    boutonPrecedent.disabled = !precedent;
+    boutonSuivant.disabled = !suivant;
+
+    boutonPrecedent.addEventListener("click", () => {
+        if (precedent) {
+            window.location.href =
+                `vol.html?id=${encodeURIComponent(precedent.id)}`;
+        }
+    });
+
+    boutonSuivant.addEventListener("click", () => {
+        if (suivant) {
+            window.location.href =
+                `vol.html?id=${encodeURIComponent(suivant.id)}`;
+        }
+    });
+}
+
+
+// =====================================
+// OUTILS D'AFFICHAGE
+// =====================================
+
+function echapper(texte) {
+    return String(texte ?? "").replace(/[&<>"']/g, caractere => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[caractere]);
+}
+
+function formaterDate(date) {
+    if (!date) return "Date non renseignée";
+
+    const [annee, mois, jour] = date.split("-");
+    return `${jour}/${mois}/${annee}`;
+}
+
+function afficherValeur(valeur) {
+    return valeur !== null && valeur !== undefined && valeur !== ""
+        ? echapper(valeur)
+        : "Non renseigné";
+}
+
+
+// =====================================
+// AFFICHAGE DES PHOTOS (CONSULTATION)
+// =====================================
+
+async function afficherPhotos() {
+
+    const zone = document.getElementById("photos-vol");
+    if (!zone) return;
+
+    const { data: photos, error } = await supabase
+        .from("vol_photos")
+        .select("id, storage_path, ordre")
+        .eq("vol_id", volId)
+        .order("ordre", { ascending: true });
+
+    if (error) {
+        console.error("Erreur de chargement des photos :", error);
+        zone.textContent = "Impossible de charger les photos.";
+        return;
+    }
+
+    const { data: vol, error: erreurVol } = await supabase
+        .from("vols")
+        .select("photo_principale")
+        .eq("id", volId)
+        .maybeSingle();
+
+    if (erreurVol) {
+        console.error(
+            "Erreur de récupération de la photo principale :",
+            erreurVol
+        );
+    }
+
+    const photosAffichees = (photos || []).map(photo => {
+
+        const { data } = supabase.storage
+            .from("vol-photos")
+            .getPublicUrl(photo.storage_path);
+
+        return {
+            id: photo.id,
+            url: data.publicUrl
+        };
+    });
+
+    const photoEnVedette =
+        photosAffichees.find(photo =>
+            photo.id === vol?.photo_principale
+        ) || photosAffichees[0];
+
+    if (!photoEnVedette) {
+        zone.innerHTML = "<p>Aucune photo importée pour ce vol.</p>";
+        return;
+    }
+
+    zone.innerHTML = `
+
+        <div class="visionneuse-photos">
+
+            <a id="photo-principale-lien"
+               href="${echapper(photoEnVedette.url)}"
+               target="_blank"
+               rel="noopener">
+
+                <img
+                    id="photo-principale"
+                    src="${echapper(photoEnVedette.url)}"
+                    alt="Photo du vol"
+                >
+
+            </a>
+
+            <div class="miniatures-photos">
+
+                ${photosAffichees.map((photo, index) => `
+
+                    <button
+                        type="button"
+                        class="miniature-photo ${photo.id === photoEnVedette.id ? "active" : ""}"
+                        data-index="${index}"
+                        aria-label="Afficher la photo ${index + 1}">
+
+                        <img
+                            src="${echapper(photo.url)}"
+                            alt="Miniature ${index + 1}"
+                        >
+
+                    </button>
+
+                `).join("")}
+
+            </div>
+
+        </div>
+
+    `;
+
+    const imagePrincipale = document.getElementById("photo-principale");
+    const lienPrincipal = document.getElementById("photo-principale-lien");
+
+    document.querySelectorAll(".miniature-photo").forEach(miniature => {
+
+        miniature.addEventListener("click", () => {
+
+            const photo = photosAffichees[Number(miniature.dataset.index)];
+
+            if (!photo) return;
+
+            imagePrincipale.src = photo.url;
+            lienPrincipal.href = photo.url;
+
+            document.querySelectorAll(".miniature-photo").forEach(bouton => {
+                bouton.classList.remove("active");
+            });
+
+            miniature.classList.add("active");
+
+        });
+
+    });
+}
+
+
+// =====================================
+// FORMATAGE DE LA DURÉE DU VOL
+// =====================================
+
+function formaterDuree(secondes) {
+
+    if (secondes === null || secondes === undefined) {
+        return "—";
+    }
+
+    const total = Math.round(Number(secondes));
+
+    if (!Number.isFinite(total) || total < 0) {
+        return "—";
+    }
+
+    const heures = Math.floor(total / 3600);
+    const minutes = Math.floor((total % 3600) / 60);
+    const resteSecondes = total % 60;
+
+    if (heures > 0) {
+        return `${heures} h ${minutes} min ${resteSecondes} s`;
+    }
+
+    return `${minutes} min ${resteSecondes} s`;
+}
+
+
+// =====================================
+// AFFICHAGE DE LA CARTE GPS
+// =====================================
+
+function afficherCarteTrace(tracesIGC) {
+
+    const conteneur = document.getElementById("carte-trace");
+
+    if (!conteneur || !tracesIGC || tracesIGC.length === 0) return;
+
+    // Préparation des coordonnées de toutes les traces
+
+    const tracesPreparees = [];
+    const toutesCoordonnees = [];
+
+    tracesIGC.forEach((traceIGC, index) => {
+
+        const geoJSON = traceIGC.trace_geojson;
+
+        const geometrie = geoJSON?.type === "Feature"
+            ? geoJSON.geometry
+            : geoJSON;
+
+        if (
+            !geometrie ||
+            geometrie.type !== "LineString" ||
+            !Array.isArray(geometrie.coordinates)
+        ) return;
+
+        const coordonnees = geometrie.coordinates
+            .filter(c =>
+                Array.isArray(c) &&
+                Number.isFinite(c[0]) &&
+                Number.isFinite(c[1])
+            )
+            .map(c => [c[1], c[0]]);
+
+        if (coordonnees.length < 2) return;
+
+        tracesPreparees.push({
+            numero: index + 1,
+            coordonnees: coordonnees
+        });
+
+        toutesCoordonnees.push(...coordonnees);
+    });
+
+    if (toutesCoordonnees.length === 0) return;
+
+    // Création de la carte
+
+    const carte = L.map("carte-trace");
+
+    // Fond OpenStreetMap
+
+    const osm = L.tileLayer(
+        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        {
+            attribution: '&copy; OpenStreetMap'
+        }
+    );
+
+    // Fond OpenTopoMap
+
+    const topo = L.tileLayer(
+        "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
+        {
+            maxZoom: 17,
+            attribution: '&copy; OpenStreetMap contributors, SRTM | OpenTopoMap'
+        }
+    );
+
+    // Fond satellite Esri
+
+    const satellite = L.tileLayer(
+        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+        {
+            attribution: 'Sources: Esri, Maxar, Earthstar Geographics, and the GIS User Community'
+        }
+    );
+
+    // OpenTopoMap affiché par défaut
+
+    topo.addTo(carte);
+
+    // Sélecteur de fonds de carte
+
+    L.control.layers({
+        "OpenTopoMap (relief)": topo,
+        "OpenStreetMap": osm,
+        "Satellite": satellite
+    }).addTo(carte);
+
+    // Calcul et cadrage avant le dessin des traces
+
+    const limites = L.latLngBounds(toutesCoordonnees);
+
+    carte.fitBounds(limites, {
+        padding: [25, 25]
+    });
+
+    // Dessin des traces
+
+    tracesPreparees.forEach(trace => {
+
+        // Contour blanc
+
+        L.polyline(trace.coordonnees, {
+            color: "#ffffff",
+            weight: 6,
+            opacity: 1
+        }).addTo(carte);
+
+        // Trace orange
+
+        L.polyline(trace.coordonnees, {
+            color: "#e58a24",
+            weight: 4,
+            opacity: 0.8
+        }).addTo(carte);
+
+        // Départ : vert
+
+        const debut = trace.coordonnees[0];
+
+        L.circleMarker(debut, {
+            radius: 7,
+            color: "#ffffff",
+            weight: 2,
+            fillColor: "#279b55",
+            fillOpacity: 1
+        }).addTo(carte)
+          .bindPopup("Départ – trace " + trace.numero);
+
+        // Arrivée : rouge
+
+        const fin = trace.coordonnees[trace.coordonnees.length - 1];
+
+        L.circleMarker(fin, {
+            radius: 7,
+            color: "#ffffff",
+            weight: 2,
+            fillColor: "#d94343",
+            fillOpacity: 1
+        }).addTo(carte)
+          .bindPopup("Arrivée – trace " + trace.numero);
+
+    });
+}
+
+
+// =====================================
+// MODIFICATION DU VOL
+// =====================================
+
+function preparerModificationVol(vol, session) {
+
+    const boutonModifier = document.getElementById("modifier-vol");
+
+    if (!boutonModifier || !session) return;
+
+    boutonModifier.addEventListener("click", () => {
+
+        window.location.href =
+            `modifier-vol.html?id=${encodeURIComponent(vol.id)}`;
+
+    });
+}
+
+
+// =====================================
+// SUPPRESSION DU VOL
+// =====================================
+
+function preparerSuppressionVol(vol, session) {
+
+    const boutonSupprimer = document.getElementById("supprimer-vol");
+
+    if (!boutonSupprimer || !session) return;
+
+    boutonSupprimer.addEventListener("click", async () => {
+
+        const confirmation = window.confirm(
+            "Voulez-vous vraiment supprimer ce vol ?\n\n" +
+            "Cette opération supprimera également ses photos, " +
+            "ses traces IGC et ses informations personnelles.\n\n" +
+            "Cette suppression est définitive."
+        );
+
+        if (!confirmation) return;
+
+        boutonSupprimer.disabled = true;
+        boutonSupprimer.textContent = "Suppression...";
+
+        try {
+
+            // 1. Récupération des chemins des photos
+
+            const { data: photos, error: erreurPhotos } = await supabase
+                .from("vol_photos")
+                .select("storage_path")
+                .eq("vol_id", vol.id);
+
+            if (erreurPhotos) throw erreurPhotos;
+
+
+            // 2. Récupération des chemins des fichiers de traces
+
+            const { data: traces, error: erreurTraces } = await supabase
+                .from("vol_igc_traces")
+                .select("storage_path")
+                .eq("vol_id", vol.id);
+
+            if (erreurTraces) throw erreurTraces;
+
+
+            // 3. Suppression des photos dans Storage
+
+            const cheminsPhotos = (photos || [])
+                .map(photo => photo.storage_path)
+                .filter(Boolean);
+
+            if (cheminsPhotos.length > 0) {
+
+                const { error } = await supabase.storage
+                    .from("vol-photos")
+                    .remove(cheminsPhotos);
+
+                if (error) throw error;
+            }
+
+
+            // 4. Suppression des fichiers de traces dans Storage
+
+            const cheminsIGC = (traces || [])
+                .map(trace => trace.storage_path)
+                .filter(Boolean);
+
+            if (cheminsIGC.length > 0) {
+
+                const { error } = await supabase.storage
+                    .from("vol-igc")
+                    .remove(cheminsIGC);
+
+                if (error) throw error;
+            }
+
+
+            // 5. Suppression du vol dans la table principale
+
+            // Les lignes des tables associées seront supprimées
+            // automatiquement grâce aux contraintes ON DELETE CASCADE.
+
+            const { data: volSupprime, error: erreurSuppression } =
+                await supabase
+                    .from("vols")
+                    .delete()
+                    .eq("id", vol.id)
+                    .eq("owner_id", session.user.id)
+                    .select("id")
+                    .maybeSingle();
+
+            if (erreurSuppression) throw erreurSuppression;
+
+            if (!volSupprime) {
+                throw new Error(
+                    "Le vol n'a pas été supprimé. Vérifie tes droits d'accès."
+                );
+            }
+
+
+            // 6. Retour au carnet de vol
+
+            alert("Le vol a été supprimé.");
+
+            window.location.href = "carnet-vol.html";
+
+
+        } catch (erreur) {
+
+            console.error("Erreur lors de la suppression du vol :", erreur);
+
+            alert(
+                "La suppression n'a pas pu être terminée :\n\n" +
+                erreur.message +
+                "\n\nLa fiche du vol est conservée. " +
+                "Vérifie les fichiers associés avant de réessayer."
+            );
+
+            boutonSupprimer.disabled = false;
+            boutonSupprimer.textContent = "Supprimer";
+
+        }
+
+    });
+}
+
+
+// =====================================
+// CHARGEMENT DE LA FICHE DE VOL
+// =====================================
+
+async function chargerVol() {
+
+    if (!volId) {
+        fiche.textContent = "Aucun vol sélectionné.";
+        return;
+    }
+
+    const { data: vol, error } = await supabase
+        .from("vols")
+        .select(`*, sites ( nom ), voiles ( nom )`)
+        .eq("id", volId)
+        .single();
+
+    if (error) {
+        console.error(error);
+        fiche.textContent = "Impossible de charger cette fiche de vol.";
+        return;
+    }
+
+    const { data: tracesIGC, error: erreurTracesIGC } = await supabase
+        .from("vol_igc_traces")
+        .select("*")
+        .eq("vol_id", volId)
+        .order("ordre", { ascending: true });
+
+    if (erreurTracesIGC) {
+        console.error("Erreur chargement des traces IGC :", erreurTracesIGC);
+    }
+
+    titre.textContent = vol.titre || "Fiche de vol";
+
+
+    // =====================================
+    // AFFICHAGE CONDITIONNEL DU BLOC RANDONNÉE
+    // =====================================
+
+    const typesMontee = (vol.type_montee || "")
+        .split(",")
+        .map(type => type.trim().toLowerCase());
+
+    const afficherRandonnee = typesMontee.some(type =>
+        type === "rando" ||
+        (type.startsWith("mixte ") && type.endsWith("/rando"))
+    );
+
+    const blocRandonnee = afficherRandonnee ? `
+
+        <section class="fiche-section bloc-randonnee">
+
+            <h2>Randonnée</h2>
+
+            <div class="infos-randonnee">
+
+                <div>
+                    <strong>D+</strong>
+                    <span>${afficherValeur(vol.d_plus)} m</span>
+                </div>
+
+                <div>
+                    <strong>Temps de marche</strong>
+                    <span>${afficherValeur(vol.temps_marche)}</span>
+                </div>
+
+                <div>
+                    <strong>Distance de marche</strong>
+                    <span>${afficherValeur(vol.distance_marche)} km</span>
+                </div>
+
+            </div>
+
+        </section>
+
+    ` : "";
+
+
+    // =====================================
+    // BLOC INFORMATIONS DU VOL
+    // =====================================
+
+    const blocInfosVol = `
+
+        <section class="fiche-section bloc-infos-vol">
+
+            <h2>Informations du vol</h2>
+
+            <div class="infos-vol">
+
+                <div>
+                    <strong>Type de montée</strong>
+                    <span>${afficherValeur(vol.type_montee)}</span>
+                </div>
+
+                <div>
+                    <strong>Voile</strong>
+                    <span>${afficherValeur(vol.voiles?.nom)}</span>
+                </div>
+
+                <div>
+                    <strong>Type de vol</strong>
+                    <span>${afficherValeur(vol.type_vol)}</span>
+                </div>
+
+                <div>
+                    <strong>Type d'atterrissage</strong>
+                    <span>${afficherValeur(vol.type_atterrissage)}</span>
+                </div>
+
+            </div>
+
+            ${vol.particularites ? `
+                <div class="info-complementaire">
+                    <strong>Particularités</strong>
+                    <p>${echapper(vol.particularites)}</p>
+                </div>
+            ` : ""}
+
+            ${vol.compagnons ? `
+                <div class="info-complementaire">
+                    <strong>Compagnons</strong>
+                    <span>${echapper(vol.compagnons)}</span>
+                </div>
+            ` : ""}
+
+        </section>
+
+    `;
+
+
+    // =====================================
+    // VÉRIFICATION DE LA CONNEXION UTILISATEUR
+    // =====================================
+
+    const { data: { session } } = await supabase.auth.getSession();
+
+    const boutonModifier = document.getElementById("modifier-vol");
+    const boutonSupprimer = document.getElementById("supprimer-vol");
+
+    const estProprietaire =
+        session && session.user.id === vol.owner_id;
+
+    if (estProprietaire) {
+
+        boutonModifier.hidden = false;
+        boutonSupprimer.hidden = false;
+
+        preparerModificationVol(vol, session);
+
+        preparerSuppressionVol(vol, session);
+    }
+
+
+    // =====================================
+    // RÉCUPÉRATION DES INFORMATIONS PRIVÉES
+    // =====================================
+
+    let infosPrivees = null;
+
+    if (session) {
+
+        const { data, error } = await supabase
+            .from("vols_informations_privees")
+            .select("*")
+            .eq("vol_id", volId)
+            .maybeSingle();
+
+        if (error) {
+            console.error(
+                "Erreur chargement des informations privées :",
+                error
+            );
+        } else {
+            infosPrivees = data;
+        }
+    }
+
+
+    // =====================================
+    // BLOC INFORMATIONS PERSONNELLES
+    // =====================================
+
+    function afficherLienPrive(url, nom) {
+
+        if (!url) return "";
+
+        try {
+
+            const adresse = new URL(url);
+
+            if (!["http:", "https:"].includes(adresse.protocol)) {
+                return "";
+            }
+
+            return `
+                <div>
+                    <a href="${echapper(adresse.href)}"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        ${nom}
+                    </a>
+                </div>
+            `;
+
+        } catch {
+            return "";
+        }
+    }
+
+    const blocPrive = session && infosPrivees ? `
+
+        <section class="fiche-section bloc-prive">
+
+            <h2>Informations personnelles</h2>
+
+            ${infosPrivees.recit ? `
+                <div class="recit-vol">
+                    <h3>Récit</h3>
+                    <p>${echapper(infosPrivees.recit)}</p>
+                </div>
+            ` : ""}
+
+            <div class="liens-vol-prives">
+
+                ${afficherLienPrive(infosPrivees.lien_visugpx, "VisuGPX")}
+                ${afficherLienPrive(infosPrivees.lien_syride, "Syride")}
+                ${afficherLienPrive(infosPrivees.lien_xcontest, "XContest")}
+                ${afficherLienPrive(infosPrivees.lien_sporttrackslive, "SportTrackLive")}
+
+            </div>
+
+        </section>
+
+    ` : "";
+
+
+    // =====================================
+    // STATISTIQUES DES TRACES
+    // =====================================
+
+    const igcAnalyse = tracesIGC && tracesIGC.length > 0;
+
+    const tempsVolTotal = igcAnalyse
+        ? tracesIGC.reduce(
+            (total, trace) => total + (trace.temps_vol_secondes || 0),
+            0
+        )
+        : 0;
+
+    const altitudeMaxGPS = igcAnalyse
+        ? Math.max(...tracesIGC.map(
+            trace => trace.altitude_max_gps_m || 0
+        ))
+        : 0;
+
+    const distanceTotale = igcAnalyse
+        ? tracesIGC.reduce(
+            (total, trace) => total + (trace.distance_vol_km || 0),
+            0
+        )
+        : 0;
+
+
+    // =====================================
+    // BLOC TRACE GPS
+    // =====================================
+
+    const blocTrace = `
+
+        <section class="fiche-section bloc-trace">
+
+            <h2>Trace GPS</h2>
+
+            ${igcAnalyse ? `
+
+                <div id="carte-trace">
+                    Carte de la trace à afficher.
+                </div>
+
+                <div class="infos-trace">
+
+                    <div>
+                        <strong>Temps de vol</strong>
+                        <span>${formaterDuree(tempsVolTotal)}</span>
+                    </div>
+
+                    <div>
+                        <strong>Altitude maximale GPS</strong>
+                        <span>${afficherValeur(altitudeMaxGPS)} m</span>
+                    </div>
+
+                    <div>
+                        <strong>Distance FFVL</strong>
+                        <span>${afficherValeur(distanceTotale)} km</span>
+                    </div>
+
+                </div>
+
+            ` : `
+
+                <p>Aucune trace GPS enregistrée pour ce vol.</p>
+
+            `}
+
+        </section>
+
+    `;
+
+
+    // =====================================
+    // CONSTRUCTION DE LA FICHE
+    // =====================================
+
+    fiche.innerHTML = `
+
+        <div class="fiche-entete">
+
+            <p>
+                ${formaterDate(vol.date)}
+                · Vol n°${afficherValeur(vol.numero_vol)}
+                · ${afficherValeur(vol.sites?.nom)}
+            </p>
+
+        </div>
+
+        <section class="fiche-section bloc-photos">
+
+            <div id="photos-vol"></div>
+
+        </section>
+
+        ${blocRandonnee}
+
+        ${blocInfosVol}
+
+        ${blocTrace}
+
+        ${blocPrive}
+
+    `;
+
+
+    // Afficher la carte si des traces existent
+
+    if (igcAnalyse) {
+        afficherCarteTrace(tracesIGC);
+    }
+
+
+    // Afficher la galerie
+
+    await afficherPhotos();
+
+} // FIN DE chargerVol()
+
+
+// =====================================
+// LANCEMENT
+// =====================================
+
+chargerVol();
+preparerNavigationVol();

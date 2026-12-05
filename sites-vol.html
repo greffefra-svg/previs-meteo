@@ -1,0 +1,278 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sites de vol</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Leaflet : bibliothèque cartographique -->
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    >
+
+    <style>
+        #carte-sites {
+            width: 100%;
+            height: 650px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .message-carte-sites {
+            margin-top: 15px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="menu-principal"></div>
+    <script src="menu.js"></script>
+
+    <main>
+        <div class="titre-sites-vol">
+    <div class="entete-navigation-vol">
+    <h1>Sites de vol</h1>
+    <div class="navigation-vol">
+        <a href="ajout-site.html" class="bouton-navigation-vol"
+   id="bouton-ajouter-site"
+   hidden>
+            Ajouter un nouveau site
+        </a>
+    </div>
+</div>
+
+        <div id="carte-sites"></div>
+<p id="message-carte-sites" class="message-carte-sites"></p>
+
+<div id="liste-sites-massifs"></div>
+    </main>
+
+    <!-- Leaflet -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- Chargement des sites -->
+    <script type="module">
+        import { supabase } from "./supabase-client.js";
+const boutonAjouterSite = document.getElementById("bouton-ajouter-site");
+
+// Affichage du bouton uniquement si connecté
+async function actualiserBoutonAjout() {
+    const { data: { session } } = await supabase.auth.getSession();
+    boutonAjouterSite.hidden = !session;
+}
+
+actualiserBoutonAjout();
+
+supabase.auth.onAuthStateChange((_event, session) => {
+    boutonAjouterSite.hidden = !session;
+});
+        const carte = L.map("carte-sites").setView([44.7, 5.2], 8);
+
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        }).addTo(carte);
+
+        const message = document.getElementById("message-carte-sites");
+
+        async function chargerPointsDecollage() {
+
+            message.textContent = "Chargement des sites…";
+
+            const { data, error } = await supabase
+                .from("sites_points")
+                .select(`
+                    id,
+                    nom,
+                    latitude,
+                    longitude,
+                    altitude_m,
+                    site_id,
+                    sites (
+    nom,
+    types_vol
+)
+                `)
+                .eq("categorie", "decollage");
+
+            if (error) {
+                console.error("Erreur de chargement :", error);
+                message.textContent = "Impossible de charger les sites.";
+                return;
+            }
+
+            if (!data || data.length === 0) {
+                message.textContent = "Aucun point de décollage enregistré pour le moment.";
+                return;
+            }
+
+            const limites = [];
+
+            data.forEach(point => {
+
+                if (
+                    point.latitude === null ||
+                    point.longitude === null
+                ) {
+                    return;
+                }
+
+                const nomSite = point.sites?.nom || "Site sans nom";
+				const typesVol = point.sites?.types_vol?.length
+    ? point.sites.types_vol.join(", ")
+    : "Non renseigné";
+                const marqueur = L.marker([
+    point.latitude,
+    point.longitude
+], {
+    icon: L.divIcon({
+        className: "",
+        html: `<div class="marqueur-site marqueur-decollage"><span></span></div>`,
+        iconSize: [30, 30],
+        iconAnchor: [15, 30],
+        popupAnchor: [0, -28]
+    })
+}).addTo(carte);
+
+                const altitude = point.altitude_m !== null
+                    ? `${point.altitude_m} m`
+                    : "Altitude inconnue";
+
+               marqueur.bindPopup(`
+    <div class="popup-site-contenu">
+        <strong>${nomSite}</strong>
+		<p><em>Type de vol :</em> ${typesVol}</p>
+        <p><em>Altitude:</em> ${altitude}</p>
+		
+        <a class="lien-popup-site"
+           href="fiche-site.html?id=${encodeURIComponent(point.site_id)}">
+            Voir la fiche du site
+        </a>
+    </div>
+`, {
+    className: "popup-site"
+});
+
+                limites.push([
+                    point.latitude,
+                    point.longitude
+                ]);
+            });
+
+            if (limites.length > 0) {
+                carte.fitBounds(limites, {
+                    padding: [30, 30],
+                    maxZoom: 12
+                });
+            }
+
+            message.textContent = `${limites.length} point(s) de décollage affiché(s).`;
+        }
+async function chargerListeSites() {
+
+    const liste = document.getElementById("liste-sites-massifs");
+
+    liste.textContent = "Chargement des sites…";
+
+    // Récupération des massifs
+    const { data: massifs, error: erreurMassifs } = await supabase
+        .from("massifs")
+        .select("id, nom")
+        .order("nom");
+
+    if (erreurMassifs) {
+        console.error("Erreur de chargement des massifs :", erreurMassifs);
+        liste.textContent = "Impossible de charger les massifs.";
+        return;
+    }
+
+    // Récupération des sites
+    const { data: sites, error: erreurSites } = await supabase
+        .from("sites")
+        .select("id, nom, massif_id")
+        .order("nom");
+
+    if (erreurSites) {
+        console.error("Erreur de chargement des sites :", erreurSites);
+        liste.textContent = "Impossible de charger les sites.";
+        return;
+    }
+
+    liste.innerHTML = "";
+
+    massifs.forEach(massif => {
+
+        const sitesDuMassif = sites.filter(
+            site => site.massif_id === massif.id
+        );
+
+        if (sitesDuMassif.length === 0) return;
+
+        const details = document.createElement("details");
+        details.className = "groupe-massif";
+
+        const titre = document.createElement("summary");
+        titre.textContent = `${massif.nom} (${sitesDuMassif.length})`;
+
+        details.appendChild(titre);
+
+        const ul = document.createElement("ul");
+
+        sitesDuMassif.forEach(site => {
+            const li = document.createElement("li");
+            const lien = document.createElement("a");
+
+            lien.href = `fiche-site.html?id=${encodeURIComponent(site.id)}`;
+            lien.textContent = site.nom;
+
+            li.appendChild(lien);
+            ul.appendChild(li);
+        });
+
+        details.appendChild(ul);
+        liste.appendChild(details);
+    });
+
+    // Sites sans massif
+    const sitesSansMassif = sites.filter(site => !site.massif_id);
+
+    if (sitesSansMassif.length > 0) {
+
+        const details = document.createElement("details");
+        details.className = "groupe-massif";
+
+        const titre = document.createElement("summary");
+        titre.textContent = `Autres sites (${sitesSansMassif.length})`;
+
+        details.appendChild(titre);
+
+        const ul = document.createElement("ul");
+
+        sitesSansMassif.forEach(site => {
+            const li = document.createElement("li");
+            const lien = document.createElement("a");
+
+            lien.href = `fiche-site.html?id=${encodeURIComponent(site.id)}`;
+            lien.textContent = site.nom;
+
+            li.appendChild(lien);
+            ul.appendChild(li);
+        });
+
+        details.appendChild(ul);
+        liste.appendChild(details);
+    }
+}
+        chargerPointsDecollage();
+		
+chargerListeSites();
+    </script>
+<script type="module" src="auth.js"></script>
+<script type="module" src="protection-developpement.js"></script>
+</body>
+</html>

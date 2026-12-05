@@ -1,0 +1,72 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ajouter un site météo</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div id="menu-principal"></div>
+    <script src="menu.js"></script>
+
+    <h1>Ajouter un site météo</h1>
+
+    <div class="fiche-section">
+
+        <form id="formulaire-site-meteo">
+
+            <h2>Informations générales</h2>
+
+            <label for="nom">Nom du site</label>
+            <input type="text" id="nom" required>
+
+            <label for="latitude">Latitude</label>
+            <input type="number" id="latitude" step="any" required>
+
+            <label for="longitude">Longitude</label>
+            <input type="number" id="longitude" step="any" required>
+
+            <h2>Sources météo</h2>
+
+            <label for="meteoblue_widget_url">Météoblue – Météogramme</label>
+            <input type="url" id="meteoblue_widget_url" required>
+
+            <label for="meteoblue_air_url">Météoblue – AIR</label>
+            <input type="url" id="meteoblue_air_url" required>
+
+            <label for="meteociel_url">Météociel – AROME</label>
+            <input type="url" id="meteociel_url" required>
+
+            <label for="balisewatch_url">BaliseWatch</label>
+            <input type="url" id="balisewatch_url" required>
+
+            <label for="meteoparapente_url">Météo-Parapente</label>
+            <input type="url" id="meteoparapente_url" required>
+
+            <div class="actions-formulaire">
+                <button type="submit" class="element-navigation">
+                    Enregistrer le site
+                </button>
+
+                <button
+                    type="button"
+                    class="element-navigation"
+                    onclick="window.location.href='vision-locale.html'">
+                    Annuler
+                </button>
+            </div>
+
+            <p id="message-formulaire-meteo"></p>
+
+        </form>
+
+    </div>
+
+    <script type="module" src="ajout-site-meteo.js"></script>
+
+</body>
+</html>

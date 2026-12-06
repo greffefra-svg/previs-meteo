@@ -55,11 +55,7 @@ export function ouvrirFormulaireSiteMeteo({
             <label for="popup-meteociel">Météociel – AROME</label>
             <input type="url" id="popup-meteociel">
 
-            <label for="popup-balisewatch">BaliseWatch</label>
-            <input type="url" id="popup-balisewatch">
-
-            <label for="popup-meteoparapente">Météo-Parapente</label>
-            <input type="url" id="popup-meteoparapente">
+            
 
             <p class="message-popup-meteo"></p>
 
@@ -101,11 +97,7 @@ export function ouvrirFormulaireSiteMeteo({
     conteneur.querySelector("#popup-meteociel").value =
         valeur("meteociel_url");
 
-    conteneur.querySelector("#popup-balisewatch").value =
-        valeur("balisewatch_url");
-
-    conteneur.querySelector("#popup-meteoparapente").value =
-        valeur("meteoparapente_url");
+    
 
     // =====================================
     // AFFICHAGE DE LA POPUP
@@ -263,25 +255,29 @@ export function ouvrirFormulaireSiteMeteo({
             return;
         }
 
-        const donneesSite = {
-            nom: conteneur.querySelector("#popup-nom").value.trim(),
-            latitude,
-            longitude,
+        const urlBaliseWatch =
+    `https://www.balise-watch.app/?coupe=${encodeURIComponent(`${latitude},${longitude}`)}`;
 
-            meteoblue_widget_url: urlMeteoblue,
+const urlMeteoParapente =
+    `https://meteo-parapente.com/v5/#/${latitude},${longitude},13`;
 
-            meteoblue_air_url:
-                conteneur.querySelector("#popup-meteoblue-air").value.trim(),
+const donneesSite = {
+    nom: conteneur.querySelector("#popup-nom").value.trim(),
+    latitude,
+    longitude,
 
-            meteociel_url:
-                conteneur.querySelector("#popup-meteociel").value.trim(),
+    meteoblue_widget_url: urlMeteoblue,
 
-            balisewatch_url:
-                conteneur.querySelector("#popup-balisewatch").value.trim(),
+    meteoblue_air_url:
+        conteneur.querySelector("#popup-meteoblue-air").value.trim(),
 
-            meteoparapente_url:
-                conteneur.querySelector("#popup-meteoparapente").value.trim()
-        };
+    meteociel_url:
+        conteneur.querySelector("#popup-meteociel").value.trim(),
+
+    balisewatch_url: urlBaliseWatch,
+
+    meteoparapente_url: urlMeteoParapente
+};
 
         if (!donneesSite.nom) {
             messagePopup.textContent = "Le nom du site est obligatoire.";

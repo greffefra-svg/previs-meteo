@@ -2349,3 +2349,11 @@ button.bouton-import-photos:disabled {
     }
 }
 
+.fiche-entete a {
+    color: #777;
+    text-decoration: underline;
+}
+
+.fiche-entete a:hover {
+    color: #444;
+}

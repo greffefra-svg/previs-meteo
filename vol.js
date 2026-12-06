@@ -93,7 +93,8 @@ function afficherValeur(valeur) {
 // AFFICHAGE DES PHOTOS (CONSULTATION)
 // =====================================
 
-async function afficherPhotos() {
+
+async function afficherPhotos(estProprietaire, session) {
 
     const zone = document.getElementById("photos-vol");
     if (!zone) return;
@@ -166,18 +167,37 @@ async function afficherPhotos() {
 
                 ${photosAffichees.map((photo, index) => `
 
-                    <button
-                        type="button"
-                        class="miniature-photo ${photo.id === photoEnVedette.id ? "active" : ""}"
-                        data-index="${index}"
-                        aria-label="Afficher la photo ${index + 1}">
+                    <div class="miniature-photo-conteneur">
 
-                        <img
-                            src="${echapper(photo.url)}"
-                            alt="Miniature ${index + 1}"
-                        >
+                        <button
+                            type="button"
+                            class="miniature-photo ${photo.id === photoEnVedette.id ? "active" : ""}"
+                            data-index="${index}"
+                            aria-label="Afficher la photo ${index + 1}">
 
-                    </button>
+                            <img
+                                src="${echapper(photo.url)}"
+                                alt="Miniature ${index + 1}"
+                            >
+
+                        </button>
+
+                        ${estProprietaire ? `
+
+                            <button
+                                type="button"
+                                class="bouton-photo-principale ${photo.id === vol?.photo_principale ? "photo-principale-selectionnee" : ""}"
+                                data-photo-id="${echapper(photo.id)}"
+                                title="Définir comme photo principale"
+                                aria-label="Définir cette photo comme photo principale">
+
+                                ★
+
+                            </button>
+
+                        ` : ""}
+
+                    </div>
 
                 `).join("")}
 
@@ -189,6 +209,8 @@ async function afficherPhotos() {
 
     const imagePrincipale = document.getElementById("photo-principale");
     const lienPrincipal = document.getElementById("photo-principale-lien");
+
+    // Changement temporaire de la photo affichée
 
     document.querySelectorAll(".miniature-photo").forEach(miniature => {
 
@@ -210,6 +232,89 @@ async function afficherPhotos() {
         });
 
     });
+
+    // Sélection permanente de la photo principale
+    // Réservée au propriétaire connecté
+
+    if (estProprietaire && session) {
+
+        document.querySelectorAll(".bouton-photo-principale").forEach(bouton => {
+
+            bouton.addEventListener("click", async () => {
+
+                const photoId = bouton.dataset.photoId;
+
+                bouton.disabled = true;
+
+                try {
+
+                    const { data, error } = await supabase
+                        .from("vols")
+                        .update({
+                            photo_principale: photoId
+                        })
+                        .eq("id", volId)
+                        .eq("owner_id", session.user.id)
+                        .select("id")
+                        .maybeSingle();
+
+                    if (error) throw error;
+
+                    if (!data) {
+                        throw new Error(
+                            "Modification impossible : vérifie tes droits d'accès."
+                        );
+                    }
+
+                    // Mise à jour visuelle de la sélection
+
+                    document.querySelectorAll(".bouton-photo-principale").forEach(b => {
+                        b.classList.remove("photo-principale-selectionnee");
+                    });
+
+                    bouton.classList.add("photo-principale-selectionnee");
+
+                    // Afficher immédiatement la photo choisie
+
+                    const photo = photosAffichees.find(p => p.id === photoId);
+
+                    if (photo) {
+                        imagePrincipale.src = photo.url;
+                        lienPrincipal.href = photo.url;
+
+                        document.querySelectorAll(".miniature-photo").forEach(miniature => {
+                            miniature.classList.remove("active");
+                        });
+
+                        const index = photosAffichees.findIndex(p => p.id === photoId);
+                        const miniatureActive = document.querySelector(
+                            `.miniature-photo[data-index="${index}"]`
+                        );
+
+                        miniatureActive?.classList.add("active");
+                    }
+
+                } catch (erreur) {
+
+                    console.error(
+                        "Erreur lors du choix de la photo principale :",
+                        erreur
+                    );
+
+                    alert("Impossible d'enregistrer la photo principale.");
+
+                } finally {
+
+                    bouton.disabled = false;
+
+                }
+
+            });
+
+        });
+
+    }
+
 }
 
 
@@ -892,7 +997,7 @@ async function chargerVol() {
 
     // Afficher la galerie
 
-    await afficherPhotos();
+    await afficherPhotos(estProprietaire, session);
 
 } // FIN DE chargerVol()
 

@@ -167,7 +167,7 @@ async function afficherPhotos(estProprietaire, session) {
 
                 ${photosAffichees.map((photo, index) => `
 
-                    <div class="miniature-photo-conteneur">
+                    <div class="miniature-photo-container">
 
                         <button
                             type="button"
@@ -186,12 +186,12 @@ async function afficherPhotos(estProprietaire, session) {
 
                             <button
                                 type="button"
-                                class="bouton-photo-principale ${photo.id === vol?.photo_principale ? "photo-principale-selectionnee" : ""}"
+                                class="definir-photo-principale ${photo.id === vol?.photo_principale ? "selectionnee" : ""}"
                                 data-photo-id="${echapper(photo.id)}"
                                 title="Définir comme photo principale"
                                 aria-label="Définir cette photo comme photo principale">
 
-                                ★
+                                
 
                             </button>
 
@@ -238,7 +238,7 @@ async function afficherPhotos(estProprietaire, session) {
 
     if (estProprietaire && session) {
 
-        document.querySelectorAll(".bouton-photo-principale").forEach(bouton => {
+        document.querySelectorAll(".definir-photo-principale").forEach(bouton => {
 
             bouton.addEventListener("click", async () => {
 
@@ -268,11 +268,11 @@ async function afficherPhotos(estProprietaire, session) {
 
                     // Mise à jour visuelle de la sélection
 
-                    document.querySelectorAll(".bouton-photo-principale").forEach(b => {
-                        b.classList.remove("photo-principale-selectionnee");
+                    document.querySelectorAll(".definir-photo-principale").forEach(b => {
+                        b.classList.remove("selectionnee");
                     });
 
-                    bouton.classList.add("photo-principale-selectionnee");
+                    bouton.classList.add("selectionnee");
 
                     // Afficher immédiatement la photo choisie
 

@@ -126,13 +126,27 @@ supabase.auth.onAuthStateChange((_event, session) => {
 				const typesVol = point.sites?.types_vol?.length
     ? point.sites.types_vol.join(", ")
     : "Non renseigné";
-                const marqueur = L.marker([
+                // Détermination de la couleur selon le type de vol
+// Priorité : Vol sur site > Vol alpi > Vol rando
+
+const types = point.sites?.types_vol || [];
+
+let couleurMarqueur = "marqueur-vol-rando";
+
+if (types.includes("Vol sur site")) {
+    couleurMarqueur = "marqueur-vol-site";
+} else if (types.includes("Vol alpi")) {
+    couleurMarqueur = "marqueur-vol-alpi";
+}
+
+// Création du marqueur
+const marqueur = L.marker([
     point.latitude,
     point.longitude
 ], {
     icon: L.divIcon({
         className: "",
-        html: `<div class="marqueur-site marqueur-decollage"><span></span></div>`,
+        html: `<div class="marqueur-site  ${couleurMarqueur}"><span></span></div>`,
         iconSize: [30, 30],
         iconAnchor: [15, 30],
         popupAnchor: [0, -28]

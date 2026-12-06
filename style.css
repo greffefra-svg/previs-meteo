@@ -1445,7 +1445,17 @@ a.vol-calendrier {
     border-radius: 50%;
 }
 
-.marqueur-decollage {
+/* Couleurs selon le type de site */
+
+.marqueur-vol-site {
+    background-color: #dc2626;
+}
+
+.marqueur-vol-alpi {
+    background-color: #65b6df;
+}
+
+.marqueur-vol-rando {
     background-color: #16a34a;
 }
 

@@ -1445,36 +1445,35 @@ a.vol-calendrier {
     border-radius: 50%;
 }
 
-/* Couleurs selon le type de site */
+/* Couleurs pastel selon le type de site */
 .marqueur-vol-site {
-    background-color: #dc2626;
+    background-color: #f8e2c8;
 }
 
 .marqueur-vol-alpi {
-    background-color: #65b6df;
+    background-color: #d9eaf5;
 }
 
 .marqueur-vol-rando {
-    background-color: #16a34a;
+    background-color: #d4e5dc;
 }
 
 /* Site vol sur site + vol rando */
 .marqueur-vol-mixte {
     background: linear-gradient(
         135deg,
-        #dc2626 0%,
-        #dc2626 50%,
-        #16a34a 50%,
-        #16a34a 100%
+        #f8e2c8 0%,
+        #f8e2c8 50%,
+        #d4e5dc 50%,
+        #d4e5dc 100%
     );
 }
-
 .marqueur-atterrissage {
-    background-color: #2563eb;
+    background-color: #d9eaf5;
 }
 
 .marqueur-autre {
-    background-color: #ea580c;
+    background-color: #f8e2c8;
 }
 
 

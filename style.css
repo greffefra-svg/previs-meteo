@@ -1446,7 +1446,6 @@ a.vol-calendrier {
 }
 
 /* Couleurs selon le type de site */
-
 .marqueur-vol-site {
     background-color: #dc2626;
 }
@@ -1457,6 +1456,17 @@ a.vol-calendrier {
 
 .marqueur-vol-rando {
     background-color: #16a34a;
+}
+
+/* Site vol sur site + vol rando */
+.marqueur-vol-mixte {
+    background: linear-gradient(
+        135deg,
+        #dc2626 0%,
+        #dc2626 50%,
+        #16a34a 50%,
+        #16a34a 100%
+    );
 }
 
 .marqueur-atterrissage {

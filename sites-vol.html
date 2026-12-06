@@ -133,7 +133,12 @@ const types = point.sites?.types_vol || [];
 
 let couleurMarqueur = "marqueur-vol-rando";
 
-if (types.includes("Vol sur site")) {
+if (
+    types.includes("Vol sur site") &&
+    types.includes("Vol rando")
+) {
+    couleurMarqueur = "marqueur-vol-mixte";
+} else if (types.includes("Vol sur site")) {
     couleurMarqueur = "marqueur-vol-site";
 } else if (types.includes("Vol alpi")) {
     couleurMarqueur = "marqueur-vol-alpi";

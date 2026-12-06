@@ -961,15 +961,21 @@ async function chargerVol() {
 
     fiche.innerHTML = `
 
-        <div class="fiche-entete">
+       <div class="fiche-entete">
 
-            <p>
-                ${formaterDate(vol.date)}
-                · Vol n°${afficherValeur(vol.numero_vol)}
-                · ${afficherValeur(vol.sites?.nom)}
-            </p>
+    <p>
+        ${formaterDate(vol.date)}
+        · Vol n°${afficherValeur(vol.numero_vol)}
+        · ${
+            vol.site_id && vol.sites?.nom
+                ? `<a href="fiche-site.html?id=${encodeURIComponent(vol.site_id)}">
+                    ${echapper(vol.sites.nom)}
+                   </a>`
+                : "Site non renseigné"
+        }
+    </p>
 
-        </div>
+</div>
 
         <section class="fiche-section bloc-photos">
 

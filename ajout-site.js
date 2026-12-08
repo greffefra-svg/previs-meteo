@@ -42,15 +42,42 @@ let carteAjoutSite;
 let marqueurSelection = null;
 let coordonneesSelection = null;
 
+
 // Initialisation de la carte
 function initialiserCarte() {
 
     carteAjoutSite = window.L.map("carte-ajout-site").setView([44.7, 5.2], 8);
 
-    window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution: '&copy; OpenStreetMap'
+    // Fond OpenStreetMap
+    const osm = window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: '&copy; OpenStreetMap contributors'
+    });
+
+    // Fond OpenTopoMap
+    const topo = window.L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", {
+        maxZoom: 17,
+        attribution: '&copy; OpenStreetMap contributors, SRTM | OpenTopoMap'
+    });
+
+    // Fond satellite Esri
+    const satellite = window.L.tileLayer(
+        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+        {
+            attribution: 'Sources: Esri, Maxar, Earthstar Geographics, and the GIS User Community'
+        }
+    );
+
+    // OpenTopoMap affiché par défaut
+    topo.addTo(carteAjoutSite);
+
+    // Sélecteur de fonds de carte
+    window.L.control.layers({
+        "OpenTopoMap (relief)": topo,
+        "OpenStreetMap": osm,
+        "Satellite": satellite
     }).addTo(carteAjoutSite);
 
+    // Sélection d'un point sur la carte
     carteAjoutSite.on("click", async (event) => {
 
         const latitude = event.latlng.lat;
@@ -62,11 +89,11 @@ function initialiserCarte() {
         longitudePoint.textContent = longitude.toFixed(6);
 
         if (marqueurSelection) {
-            carteAjoutSite.removeLayer(marqueurSelection);
+            marqueurSelection.setLatLng([latitude, longitude]);
+        } else {
+            marqueurSelection = window.L.marker([latitude, longitude])
+                .addTo(carteAjoutSite);
         }
-
-        marqueurSelection = window.L.marker([latitude, longitude])
-            .addTo(carteAjoutSite);
 
         champAltitude.value = "";
         champAltitude.placeholder = "Récupération de l'altitude…";

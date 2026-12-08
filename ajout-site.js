@@ -27,7 +27,6 @@ const listePoints = document.getElementById("liste-points-nouveau-site");
 const champFichiersGPX = document.getElementById("fichiers-gpx-site");
 const listeTraces = document.getElementById("liste-traces-nouveau-site");
 // Éléments des informations pratiques
-const champLienVisuGPX = document.getElementById("lien-visugpx-site");
 const champMarcheAcces = document.getElementById("marche-acces-site");
 const champInfosDecollage = document.getElementById("infos-decollage-site");
 const champInfosAtterrissage = document.getElementById("infos-atterrissage-site");
@@ -478,7 +477,18 @@ function afficherListeTraces() {
 
         const nom = document.createElement("strong");
         nom.textContent = trace.nom;
+// Lien VisuGPX propre à cette randonnée
+const labelVisuGPX = document.createElement("label");
+labelVisuGPX.textContent = "Lien VisuGPX";
 
+const lienVisuGPX = document.createElement("input");
+lienVisuGPX.type = "url";
+lienVisuGPX.placeholder = "https://www.visugpx.com/...";
+lienVisuGPX.value = trace.lien_visugpx || "";
+
+lienVisuGPX.addEventListener("change", () => {
+    trace.lien_visugpx = lienVisuGPX.value.trim() || null;
+});
         const labelDistance = document.createElement("label");
         labelDistance.textContent = "Distance (km)";
 
@@ -516,6 +526,8 @@ function afficherListeTraces() {
 
         bloc.append(
             nom,
+			labelVisuGPX,
+			lienVisuGPX,
             labelDistance,
             distance,
             labelDenivele,
@@ -807,6 +819,7 @@ if (tracesAjoutees.length > 0) {
                 storage_path: cheminGPX,
                 distance_km: trace.distance_km,
                 denivele_positif_m: trace.denivele_positif_m,
+				lien_visugpx: trace.lien_visugpx || null,
                 trace_geojson: trace.trace_geojson,
                 ordre: index
             });

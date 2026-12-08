@@ -461,6 +461,8 @@ typesVolSite.textContent =
 legendePhotoSite.textContent = data.legende_photo || "";
 legendePhotoSite.hidden = !data.legende_photo;
 legendePhotoSite.style.fontStyle = "italic";
+legendePhotoSite.style.textAlign = "right";
+legendePhotoSite.style.fontSize = "0.9em";
     // Informations pratiques
 marcheAcces.textContent = data.marche_acces || "";
 infosDecollage.textContent = data.infos_decollage || "";

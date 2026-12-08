@@ -461,6 +461,8 @@ typesVolSite.textContent =
 legendePhotoSite.textContent = data.legende_photo || "";
 legendePhotoSite.hidden = !data.legende_photo;
 legendePhotoSite.style.fontStyle = "italic";
+legendePhotoSite.style.width = photoSite.offsetWidth + "px";
+legendePhotoSite.style.maxWidth = "100%";
 legendePhotoSite.style.textAlign = "right";
 legendePhotoSite.style.fontSize = "0.9em";
     // Informations pratiques

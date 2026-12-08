@@ -12,7 +12,6 @@ const marcheAcces = document.getElementById("marche-acces-site");
 const infosDecollage = document.getElementById("infos-decollage-site");
 const infosAtterrissage = document.getElementById("infos-atterrissage-site");
 const infosComplementaires = document.getElementById("infos-complementaires-site");
-const lienVisuGPX = document.getElementById("lien-visugpx-site");
 const lienWeb = document.getElementById("lien-web-site");
 const lienMeteo = document.getElementById("lien-meteo-site");
 const tracesSite = document.getElementById("traces-site");
@@ -226,38 +225,38 @@ contenu.className = "popup-site-contenu";
 
             const details = document.createElement("p");
 
-            const distance = trace.distance_km !== null
-                ? `${Number(trace.distance_km).toLocaleString("fr-FR")} km`
-                : "Distance non renseignée";
+const distance = trace.distance_km !== null
+    ? `${Number(trace.distance_km).toLocaleString("fr-FR")} km`
+    : "Distance non renseignée";
 
-            const denivele = trace.denivele_positif_m !== null
-                ? `${trace.denivele_positif_m} m de dénivelé positif`
-                : "Dénivelé non renseigné";
+const denivele = trace.denivele_positif_m !== null
+    ? `${trace.denivele_positif_m} m de dénivelé positif`
+    : "Dénivelé non renseigné";
 
-            details.textContent = `${distance} – ${denivele}`;
+details.appendChild(
+    document.createTextNode(`${distance} – ${denivele}`)
+);
 
-            const entete = document.createElement("div");
-            entete.append(ligne, nom);
-
-            element.append(entete, details);
-
-// Lien VisuGPX de cette randonnée
+// Lien VisuGPX sur la même ligne
 if (trace.lien_visugpx) {
 
     const lien = document.createElement("a");
     lien.href = trace.lien_visugpx;
-    lien.textContent = "Voir cette randonnée sur VisuGPX";
+    lien.textContent = "Voir sur VisuGPX";
     lien.target = "_blank";
     lien.rel = "noopener noreferrer";
 
-    element.appendChild(lien);
+    details.append(
+        document.createTextNode(" – "),
+        lien
+    );
 }
-            liste.appendChild(element);
-        });
 
-        tracesSite.appendChild(liste);
-    }
+const entete = document.createElement("div");
+entete.append(ligne, nom);
 
+element.append(entete, details);
+liste.appendChild(element);
 
     // Cadrage de la carte sur tous les éléments
     if (limites.length > 0) {
@@ -484,8 +483,7 @@ document.getElementById("bloc-infos-atterrissage").hidden = !data.infos_atterris
 document.getElementById("bloc-infos-complementaires").hidden = !data.infos_complementaires;
 
     // Liens
-    afficherLien(lienVisuGPX, data.lien_visugpx, "Voir la fiche sur VisuGPX");
-    afficherLien(lienWeb, data.lien_web, "En savoir plus sur le web");
+        afficherLien(lienWeb, data.lien_web, "En savoir plus sur le web");
     afficherLien(lienMeteo, data.lien_meteo, "Prévisions météo", false);
 // Message si aucune information pratique n'est disponible
 const aucuneInfoPratique =
@@ -493,7 +491,6 @@ const aucuneInfoPratique =
     !data.infos_decollage &&
     !data.infos_atterrissage &&
 	!data.infos_complementaires &&
-    !data.lien_visugpx &&
     !data.lien_web &&
     !data.lien_meteo;
 

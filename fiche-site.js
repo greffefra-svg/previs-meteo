@@ -375,7 +375,24 @@ boutonSupprimerSite.addEventListener("click", async () => {
 
     boutonSupprimerSite.disabled = true;
     message.textContent = "Suppression du site…";
+// Vérifier si des vols sont associés à ce site
+const { count, error: erreurVols } = await supabase
+    .from("vols")
+    .select("id", { count: "exact", head: true })
+    .eq("site_id", siteId);
 
+if (erreurVols) {
+    message.textContent = "Impossible de vérifier les vols associés.";
+    boutonSupprimerSite.disabled = false;
+    return;
+}
+
+if (count > 0) {
+    message.textContent =
+        `Impossible de supprimer ce site : ${count} vol(s) lui sont associés.`;
+    boutonSupprimerSite.disabled = false;
+    return;
+}
     // Récupération des fichiers GPX
     const { data: traces, error: erreurTraces } = await supabase
         .from("sites_traces")
@@ -426,7 +443,7 @@ boutonSupprimerSite.addEventListener("click", async () => {
 
     if (error) {
         console.error("Erreur de suppression :", error);
-        message.textContent = "Erreur : " + error.message;
+        message.textContent = "Impossible de supprimer le site.";
         boutonSupprimerSite.disabled = false;
         return;
     }

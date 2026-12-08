@@ -77,7 +77,7 @@ async function chargerElementsCarte(siteId, carte) {
 
         supabase
             .from("sites_traces")
-            .select("nom, distance_km, denivele_positif_m, trace_geojson")
+            .select("nom, distance_km, denivele_positif_m, trace_geojson, lien_visugpx")
             .eq("site_id", siteId)
             .order("ordre", { ascending: true })
 
@@ -240,6 +240,18 @@ contenu.className = "popup-site-contenu";
             entete.append(ligne, nom);
 
             element.append(entete, details);
+
+// Lien VisuGPX de cette randonnée
+if (trace.lien_visugpx) {
+
+    const lien = document.createElement("a");
+    lien.href = trace.lien_visugpx;
+    lien.textContent = "Voir cette randonnée sur VisuGPX";
+    lien.target = "_blank";
+    lien.rel = "noopener noreferrer";
+
+    element.appendChild(lien);
+}
             liste.appendChild(element);
         });
 

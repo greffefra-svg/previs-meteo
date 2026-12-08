@@ -12,6 +12,7 @@ if (!siteId) {
 const formulaire = document.getElementById("formulaire-ajout-site");
 const champNom = document.getElementById("nom-nouveau-site");
 const champPhoto = document.getElementById("photo-nouveau-site");
+const champLegendePhoto = document.getElementById("legende-photo-nouveau-site");
 const selectMassif = document.getElementById("massif-nouveau-site");
 const champLienVisuGPX = document.getElementById("lien-visugpx-site");
 const champLienWeb = document.getElementById("lien-web-site");
@@ -726,6 +727,7 @@ async function chargerSite() {
     photoActuelle = data.photo_principale;
 boutonEnregistrer.disabled = false;
     champNom.value = data.nom || "";
+	champLegendePhoto.value = data.legende_photo || "";
 selectMassif.value = data.massif_id || "";
 champLienVisuGPX.value = data.lien_visugpx || "";
 champMarcheAcces.value = data.marche_acces || "";
@@ -925,6 +927,7 @@ const { data, error } = await supabase
     .update({
     nom,
     photo_principale: cheminPhoto,
+	legende_photo: champLegendePhoto.value.trim() || null,
     massif_id: selectMassif.value || null,
     orientations: recupererOrientations(),
     types_vol: recupererTypesVol(),

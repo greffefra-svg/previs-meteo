@@ -5,6 +5,7 @@ import { supabase } from "./supabase-client.js";
 const formulaire = document.getElementById("formulaire-ajout-site");
 const champNom = document.getElementById("nom-nouveau-site");
 const champPhoto = document.getElementById("photo-nouveau-site");
+const champLegendePhoto = document.getElementById("legende-photo-nouveau-site");
 const selectMassif = document.getElementById("massif-nouveau-site");
 const champNouveauMassif = document.getElementById("nouveau-massif");
 const boutonAjoutMassif = document.getElementById("bouton-ajout-massif");
@@ -680,6 +681,7 @@ formulaire.addEventListener("submit", async (event) => {
     id: crypto.randomUUID(),
     nom,
     photo_principale: cheminPhoto,
+	legende_photo: champLegendePhoto.value.trim() || null,
     massif_id: selectMassif.value || null,
     orientations: recupererOrientations(),
     types_vol: recupererTypesVol(),

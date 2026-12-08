@@ -4,6 +4,7 @@ import { supabase } from "./supabase-client.js";
 // Éléments de la page
 const nomSite = document.getElementById("nom-site");
 const photoSite = document.getElementById("photo-site");
+const legendePhotoSite = document.getElementById("legende-photo-site");
 const massifSite = document.getElementById("massif-site");
 const orientationsSite = document.getElementById("orientations-site");
 const typesVolSite = document.getElementById("types-vol-site");
@@ -308,6 +309,7 @@ async function chargerFicheSite() {
 			owner_id,
             nom,
             photo_principale,
+			legende_photo,
             orientations,			
 			types_vol,
             marche_acces,
@@ -455,7 +457,10 @@ typesVolSite.textContent =
         photoSite.alt = data.nom || "Photo du site";
         photoSite.hidden = false;
     }
-
+// Légende de la photo
+legendePhotoSite.textContent = data.legende_photo || "";
+legendePhotoSite.hidden = !data.legende_photo;
+legendePhotoSite.style.fontStyle = "italic";
     // Informations pratiques
 marcheAcces.textContent = data.marche_acces || "";
 infosDecollage.textContent = data.infos_decollage || "";

@@ -198,6 +198,7 @@ contenu.className = "popup-site-contenu";
         }
     });
 
+  
     // Liste des randonnées
     if (traces.length === 0) {
 
@@ -225,38 +226,43 @@ contenu.className = "popup-site-contenu";
 
             const details = document.createElement("p");
 
-const distance = trace.distance_km !== null
-    ? `${Number(trace.distance_km).toLocaleString("fr-FR")} km`
-    : "Distance non renseignée";
+            const distance = trace.distance_km !== null
+                ? `${Number(trace.distance_km).toLocaleString("fr-FR")} km`
+                : "Distance non renseignée";
 
-const denivele = trace.denivele_positif_m !== null
-    ? `${trace.denivele_positif_m} m de dénivelé positif`
-    : "Dénivelé non renseigné";
+            const denivele = trace.denivele_positif_m !== null
+                ? `${trace.denivele_positif_m} m de dénivelé positif`
+                : "Dénivelé non renseigné";
 
-details.appendChild(
-    document.createTextNode(`${distance} – ${denivele}`)
-);
+            details.appendChild(
+                document.createTextNode(`${distance} – ${denivele}`)
+            );
 
-// Lien VisuGPX sur la même ligne
-if (trace.lien_visugpx) {
+            // Lien VisuGPX sur la même ligne
+            if (trace.lien_visugpx) {
 
-    const lien = document.createElement("a");
-    lien.href = trace.lien_visugpx;
-    lien.textContent = "Voir sur VisuGPX";
-    lien.target = "_blank";
-    lien.rel = "noopener noreferrer";
+                const lien = document.createElement("a");
+                lien.href = trace.lien_visugpx;
+                lien.textContent = "Voir sur VisuGPX";
+                lien.target = "_blank";
+                lien.rel = "noopener noreferrer";
 
-    details.append(
-        document.createTextNode(" – "),
-        lien
-    );
-}
+                details.append(
+                    document.createTextNode(" – "),
+                    lien
+                );
+            }
 
-const entete = document.createElement("div");
-entete.append(ligne, nom);
+            const entete = document.createElement("div");
+            entete.append(ligne, nom);
 
-element.append(entete, details);
-liste.appendChild(element);
+            element.append(entete, details);
+            liste.appendChild(element);
+
+        });
+
+        tracesSite.appendChild(liste);
+    }
 
     // Cadrage de la carte sur tous les éléments
     if (limites.length > 0) {

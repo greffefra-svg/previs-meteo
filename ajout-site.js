@@ -432,12 +432,20 @@ function calculerDistance(lat1, lon1, lat2, lon2) {
 champFichiersGPX.addEventListener("change", async () => {
 
     const fichiers = Array.from(champFichiersGPX.files);
+    let nombreAjoute = 0;
+    let nombreIgnore = 0;
 
     for (const fichier of fichiers) {
+
+        if (tracesAjoutees.length >= 5) {
+            nombreIgnore++;
+            continue;
+        }
 
         try {
             const trace = await analyserFichierGPX(fichier);
             tracesAjoutees.push(trace);
+            nombreAjoute++;
 
         } catch (erreur) {
             console.error("Erreur d'analyse GPX :", fichier.name, erreur);
@@ -447,6 +455,14 @@ champFichiersGPX.addEventListener("change", async () => {
 
     champFichiersGPX.value = "";
     afficherListeTraces();
+
+    if (nombreIgnore > 0) {
+        message.textContent =
+            `Limite de 5 randonnées atteinte. ${nombreIgnore} fichier(s) ignoré(s).`;
+    } else if (nombreAjoute > 0) {
+        message.textContent =
+            `${nombreAjoute} randonnée(s) ajoutée(s). ${tracesAjoutees.length}/5 au total.`;
+    }
 });
 
 

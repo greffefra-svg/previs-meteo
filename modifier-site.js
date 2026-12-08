@@ -14,7 +14,6 @@ const champNom = document.getElementById("nom-nouveau-site");
 const champPhoto = document.getElementById("photo-nouveau-site");
 const champLegendePhoto = document.getElementById("legende-photo-nouveau-site");
 const selectMassif = document.getElementById("massif-nouveau-site");
-const champLienVisuGPX = document.getElementById("lien-visugpx-site");
 const champLienWeb = document.getElementById("lien-web-site");
 const champInfosComplementaires = document.getElementById("infos-complementaires-site");
 const champMarcheAcces = document.getElementById("marche-acces-site");
@@ -744,7 +743,6 @@ boutonEnregistrer.disabled = false;
     champNom.value = data.nom || "";
 	champLegendePhoto.value = data.legende_photo || "";
 selectMassif.value = data.massif_id || "";
-champLienVisuGPX.value = data.lien_visugpx || "";
 champMarcheAcces.value = data.marche_acces || "";
 champInfosDecollage.value = data.infos_decollage || "";
 champInfosAtterrissage.value = data.infos_atterrissage || "";
@@ -946,8 +944,7 @@ const { data, error } = await supabase
     massif_id: selectMassif.value || null,
     orientations: recupererOrientations(),
     types_vol: recupererTypesVol(),
-        lien_visugpx: champLienVisuGPX.value.trim() || null,
-    marche_acces: champMarcheAcces.value.trim() || null,
+        marche_acces: champMarcheAcces.value.trim() || null,
     infos_decollage: champInfosDecollage.value.trim() || null,
     infos_atterrissage: champInfosAtterrissage.value.trim() || null,
     infos_complementaires: champInfosComplementaires.value.trim() || null,

@@ -84,118 +84,130 @@ supabase.auth.onAuthStateChange((_event, session) => {
 
         const message = document.getElementById("message-carte-sites");
 
-        async function chargerPointsDecollage() {
+        
+async function chargerPointsDecollage() {
 
-            message.textContent = "Chargement des sites…";
+    message.textContent = "Chargement des sites…";
 
-            const { data, error } = await supabase
-                .from("sites_points")
-                .select(`
-                    id,
-                    nom,
-                    latitude,
-                    longitude,
-                    altitude_m,
-                    site_id,
-                    sites (
-    nom,
-    types_vol
-)
-                `)
-                .eq("categorie", "decollage");
+    const { data, error } = await supabase
+        .from("sites_points")
+        .select(`
+            id,
+            nom,
+            latitude,
+            longitude,
+            altitude_m,
+            site_id,
+            sites (
+                nom,
+                types_vol
+            )
+        `)
+        .eq("categorie", "decollage")
+        .order("id", { ascending: true });
 
-            if (error) {
-                console.error("Erreur de chargement :", error);
-                message.textContent = "Impossible de charger les sites.";
-                return;
-            }
+    if (error) {
+        console.error("Erreur de chargement :", error);
+        message.textContent = "Impossible de charger les sites.";
+        return;
+    }
 
-            if (!data || data.length === 0) {
-                message.textContent = "Aucun point de décollage enregistré pour le moment.";
-                return;
-            }
+    if (!data || data.length === 0) {
+        message.textContent = "Aucun point de décollage enregistré pour le moment.";
+        return;
+    }
 
-            const limites = [];
+    const limites = [];
+    const sitesDejaAffiches = new Set();
 
-            data.forEach(point => {
+    data.forEach(point => {
 
-                if (
-                    point.latitude === null ||
-                    point.longitude === null
-                ) {
-                    return;
-                }
+        // Un seul marqueur par site
+        if (sitesDejaAffiches.has(point.site_id)) {
+            return;
+        }
 
-                const nomSite = point.sites?.nom || "Site sans nom";
-				const typesVol = point.sites?.types_vol?.length
-    ? point.sites.types_vol.join(", ")
-    : "Non renseigné";
-                // Détermination de la couleur selon le type de vol
-// Priorité : Vol sur site > Vol alpi > Vol rando
+        sitesDejaAffiches.add(point.site_id);
 
-const types = point.sites?.types_vol || [];
+        if (
+            point.latitude === null ||
+            point.longitude === null
+        ) {
+            return;
+        }
 
-let couleurMarqueur = "marqueur-vol-rando";
+        const nomSite = point.sites?.nom || "Site sans nom";
 
-if (
-    types.includes("Vol sur site") &&
-    types.includes("Vol rando")
-) {
-    couleurMarqueur = "marqueur-vol-mixte";
-} else if (types.includes("Vol sur site")) {
-    couleurMarqueur = "marqueur-vol-site";
-} else if (types.includes("Vol alpi")) {
-    couleurMarqueur = "marqueur-vol-alpi";
+        const typesVol = point.sites?.types_vol?.length
+            ? point.sites.types_vol.join(", ")
+            : "Non renseigné";
+
+        // Détermination de la couleur selon le type de vol
+        const types = point.sites?.types_vol || [];
+
+        let couleurMarqueur = "marqueur-vol-rando";
+
+        if (
+            types.includes("Vol sur site") &&
+            types.includes("Vol rando")
+        ) {
+            couleurMarqueur = "marqueur-vol-mixte";
+        } else if (types.includes("Vol sur site")) {
+            couleurMarqueur = "marqueur-vol-site";
+        } else if (types.includes("Vol alpi")) {
+            couleurMarqueur = "marqueur-vol-alpi";
+        }
+
+        // Création du marqueur
+        const marqueur = L.marker([
+            point.latitude,
+            point.longitude
+        ], {
+            icon: L.divIcon({
+                className: "",
+                html: `<div class="marqueur-site ${couleurMarqueur}"><span></span></div>`,
+                iconSize: [30, 30],
+                iconAnchor: [15, 30],
+                popupAnchor: [0, -28]
+            })
+        }).addTo(carte);
+
+        const altitude = point.altitude_m !== null
+            ? `${point.altitude_m} m`
+            : "Altitude inconnue";
+
+        marqueur.bindPopup(`
+            <div class="popup-site-contenu">
+                <strong>${nomSite}</strong>
+                <p><em>Type de vol :</em> ${typesVol}</p>
+                <p><em>Altitude :</em> ${altitude}</p>
+
+                <a class="lien-popup-site"
+                   href="fiche-site.html?id=${encodeURIComponent(point.site_id)}">
+                    Voir la fiche du site
+                </a>
+            </div>
+        `, {
+            className: "popup-site"
+        });
+
+        limites.push([
+            point.latitude,
+            point.longitude
+        ]);
+    });
+
+    if (limites.length > 0) {
+        carte.fitBounds(limites, {
+            padding: [30, 30],
+            maxZoom: 12
+        });
+    }
+
+    message.textContent =
+        `${limites.length} site(s) affiché(s) sur la carte.`;
 }
 
-// Création du marqueur
-const marqueur = L.marker([
-    point.latitude,
-    point.longitude
-], {
-    icon: L.divIcon({
-        className: "",
-        html: `<div class="marqueur-site  ${couleurMarqueur}"><span></span></div>`,
-        iconSize: [30, 30],
-        iconAnchor: [15, 30],
-        popupAnchor: [0, -28]
-    })
-}).addTo(carte);
-
-                const altitude = point.altitude_m !== null
-                    ? `${point.altitude_m} m`
-                    : "Altitude inconnue";
-
-               marqueur.bindPopup(`
-    <div class="popup-site-contenu">
-        <strong>${nomSite}</strong>
-		<p><em>Type de vol :</em> ${typesVol}</p>
-        <p><em>Altitude:</em> ${altitude}</p>
-		
-        <a class="lien-popup-site"
-           href="fiche-site.html?id=${encodeURIComponent(point.site_id)}">
-            Voir la fiche du site
-        </a>
-    </div>
-`, {
-    className: "popup-site"
-});
-
-                limites.push([
-                    point.latitude,
-                    point.longitude
-                ]);
-            });
-
-            if (limites.length > 0) {
-                carte.fitBounds(limites, {
-                    padding: [30, 30],
-                    maxZoom: 12
-                });
-            }
-
-            message.textContent = `${limites.length} point(s) de décollage affiché(s).`;
-        }
 async function chargerListeSites() {
 
     const liste = document.getElementById("liste-sites-massifs");

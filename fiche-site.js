@@ -426,7 +426,7 @@ boutonSupprimerSite.addEventListener("click", async () => {
 
     if (error) {
         console.error("Erreur de suppression :", error);
-        message.textContent = "Impossible de supprimer le site.";
+        message.textContent = "Erreur : " + error.message;
         boutonSupprimerSite.disabled = false;
         return;
     }

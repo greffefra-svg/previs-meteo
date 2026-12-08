@@ -152,8 +152,20 @@ contenu.className = "popup-site-contenu";
         nombrePoints++;
     });
 
-    // Affichage des traces GPX sur la même carte
-    traces.forEach(trace => {
+    
+    // Couleurs des randonnées, dans l'ordre d'enregistrement
+    const couleursTraces = [
+        "#d35400",
+        "#2878a0",
+        "#2e8b57",
+        "#8e44ad",
+        "#c0392b"
+    ];
+
+    // Affichage des traces GPX sur la carte
+    traces.forEach((trace, index) => {
+
+        const couleur = couleursTraces[index % couleursTraces.length];
 
         if (trace.trace_geojson) {
 
@@ -166,7 +178,7 @@ contenu.className = "popup-site-contenu";
 
                 const couche = window.L.geoJSON(geojson, {
                     style: {
-                        color: "#d35400",
+                        color: couleur,
                         weight: 4,
                         opacity: 0.85
                     }
@@ -186,7 +198,7 @@ contenu.className = "popup-site-contenu";
         }
     });
 
-    // Liste des randonnées sous la carte
+    // Liste des randonnées
     if (traces.length === 0) {
 
         tracesSite.textContent = "Aucune trace de randonnée enregistrée pour ce site.";
@@ -195,9 +207,18 @@ contenu.className = "popup-site-contenu";
 
         const liste = document.createElement("ul");
 
-        traces.forEach(trace => {
+        traces.forEach((trace, index) => {
+
+            const couleur = couleursTraces[index % couleursTraces.length];
 
             const element = document.createElement("li");
+
+            const ligne = document.createElement("span");
+            ligne.style.display = "inline-block";
+            ligne.style.width = "24px";
+            ligne.style.borderTop = `4px solid ${couleur}`;
+            ligne.style.marginRight = "10px";
+            ligne.style.verticalAlign = "middle";
 
             const nom = document.createElement("strong");
             nom.textContent = trace.nom || "Trace sans nom";
@@ -214,12 +235,16 @@ contenu.className = "popup-site-contenu";
 
             details.textContent = `${distance} – ${denivele}`;
 
-            element.append(nom, details);
+            const entete = document.createElement("div");
+            entete.append(ligne, nom);
+
+            element.append(entete, details);
             liste.appendChild(element);
         });
 
         tracesSite.appendChild(liste);
     }
+
 
     // Cadrage de la carte sur tous les éléments
     if (limites.length > 0) {

@@ -605,6 +605,19 @@ function afficherListeTraces() {
         const nom = document.createElement("strong");
         nom.textContent = trace.nom;
 
+        // Lien VisuGPX propre à cette randonnée
+        const labelVisuGPX = document.createElement("label");
+        labelVisuGPX.textContent = "Lien VisuGPX";
+
+        const lienVisuGPX = document.createElement("input");
+        lienVisuGPX.type = "url";
+        lienVisuGPX.placeholder = "https://www.visugpx.com/...";
+        lienVisuGPX.value = trace.lien_visugpx || "";
+
+        lienVisuGPX.addEventListener("change", () => {
+            trace.lien_visugpx = lienVisuGPX.value.trim() || null;
+        });
+
         const labelDistance = document.createElement("label");
         labelDistance.textContent = "Distance (km)";
 
@@ -642,6 +655,8 @@ function afficherListeTraces() {
 
         bloc.append(
             nom,
+            labelVisuGPX,
+            lienVisuGPX,
             labelDistance,
             distance,
             labelDenivele,
@@ -793,7 +808,7 @@ async function chargerTraces() {
 
     const { data, error } = await supabase
         .from("sites_traces")
-        .select("id, nom, storage_path, distance_km, denivele_positif_m, trace_geojson, ordre")
+        .select("id, nom, storage_path, distance_km, denivele_positif_m, trace_geojson, ordre, lien_visugpx")
         .eq("site_id", siteId)
         .order("ordre", { ascending: true });
 
@@ -1067,7 +1082,8 @@ for (let index = 0; index < tracesAjoutees.length; index++) {
             .update({
                 distance_km: trace.distance_km,
                 denivele_positif_m: trace.denivele_positif_m,
-                ordre: index
+                ordre: index,				
+				lien_visugpx: trace.lien_visugpx || null
             })
             .eq("id", trace.id)
             .eq("site_id", siteId);
@@ -1110,7 +1126,8 @@ for (let index = 0; index < tracesAjoutees.length; index++) {
                 distance_km: trace.distance_km,
                 denivele_positif_m: trace.denivele_positif_m,
                 trace_geojson: trace.trace_geojson,
-                ordre: index
+                ordre: index,
+				lien_visugpx: trace.lien_visugpx || null
             })
             .select("id")
             .single();

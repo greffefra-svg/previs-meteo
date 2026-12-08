@@ -905,8 +905,9 @@ a.vol-calendrier {
     object-fit: contain;
 }
 .bloc-photo-site {
-    display: inline-block;
+    display: table;
     max-width: 100%;
+    margin: 0 auto;
 }
 
 #photo-site {
@@ -918,14 +919,10 @@ a.vol-calendrier {
 }
 
 #legende-photo-site {
-    display: block;
-    width: 100%;
-    box-sizing: border-box;
     margin: 6px 0 0;
     text-align: right;
     font-style: italic;
     font-size: 0.9em;
-
 }
 .miniatures-photos {
     display: flex;
@@ -2408,7 +2405,4 @@ button.bouton-import-photos:disabled {
 
 .fiche-entete a:hover {
     color: #444;
-}
-#legende-photo-site {
-    text-align: right !important;
 }

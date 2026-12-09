@@ -1828,7 +1828,13 @@ padding: 0 20px 12px;
     margin: 0;
     border-bottom: none;
 }
+/* Boutons d'enregistrement dans les en-têtes */
 
+.entete-carnet-vol #enregistrer-vol,
+.entete-fiche-site #bouton-enregistrer-site {
+    margin: 0;
+    flex-shrink: 0;
+}
 /* Boutons de gestion */
 
 #actions-site {
@@ -2415,3 +2421,4 @@ button.bouton-import-photos:disabled {
 .fiche-section a:hover {
     color: #444;
 }
+

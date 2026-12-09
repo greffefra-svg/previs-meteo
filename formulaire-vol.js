@@ -147,9 +147,7 @@ export function genererFormulaireVol(voiles = [], sites = []) {
 </button>
 <div id="zone-google-photos"></div>
 <p id="message-photos"></p>
-            <button type="submit" id="enregistrer-vol">
-                Enregistrer le vol
-            </button>
+            
         </form>
     `;
 }

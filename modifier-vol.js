@@ -456,10 +456,10 @@ const tracesIGC = (traces || []).filter(
         ` : ""}
     `;
 
-    const boutonEnregistrer = document.getElementById("enregistrer-vol");
+    const formulaire = document.getElementById("formulaire-ajout-vol");
 
-if (boutonEnregistrer) {
-    boutonEnregistrer.before(zoneSuppressions);
+if (formulaire) {
+    formulaire.appendChild(zoneSuppressions);
 }
 
     async function supprimerTraces(liste, format) {

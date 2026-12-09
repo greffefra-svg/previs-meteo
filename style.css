@@ -1229,15 +1229,18 @@ a.vol-calendrier {
     white-space: pre-line;
     font-size: 14px;
 }
+/* =====================================
+   LIENS EXTERNES DES VOLS
+===================================== */
 
-.bloc-prive .liens-vol-prives {
+.liens-vol-prives {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
     margin-top: 20px;
 }
 
-.bloc-prive .liens-vol-prives a {
+.liens-vol-prives a {
     display: inline-block;
     padding: 9px 14px;
     background: #24445c;
@@ -1247,7 +1250,7 @@ a.vol-calendrier {
     transition: background-color 0.2s ease;
 }
 
-.bloc-prive .liens-vol-prives a:hover {
+.liens-vol-prives a:hover {
     background: #32617f;
 }
 

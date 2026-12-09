@@ -2436,3 +2436,14 @@ button.bouton-import-photos:disabled {
     color: white;
     background: #32617f;
 }
+/* =====================================
+   COULEURS DES BLOCS DE LA FICHE DE VOL
+===================================== */
+
+.bloc-randonnee {
+    background-color: #d4e5dc;
+}
+
+.bloc-infos-vol {
+    background-color: #f8e2c8;
+}

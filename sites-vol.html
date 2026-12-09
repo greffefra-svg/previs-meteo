@@ -208,6 +208,7 @@ async function chargerPointsDecollage() {
         `${limites.length} site(s) affiché(s) sur la carte.`;
 }
 
+
 async function chargerListeSites() {
 
     const liste = document.getElementById("liste-sites-massifs");
@@ -238,12 +239,45 @@ async function chargerListeSites() {
         return;
     }
 
+    // Récupération des randonnées associées aux sites
+    const { data: traces, error: erreurTraces } = await supabase
+        .from("sites_traces")
+        .select("id, site_id");
+
+    if (erreurTraces) {
+        console.error("Erreur de chargement des randonnées :", erreurTraces);
+        liste.textContent = "Impossible de charger les randonnées.";
+        return;
+    }
+
+    // Comptage des randonnées par site
+    const nombreTraces = new Map();
+
+    traces.forEach(trace => {
+        nombreTraces.set(
+            trace.site_id,
+            (nombreTraces.get(trace.site_id) || 0) + 1
+        );
+    });
+
+    // Fonction de tri : nombre de randonnées décroissant
+    function trierSites(sites) {
+        return sites.sort((a, b) => {
+            const nombreA = nombreTraces.get(a.id) || 0;
+            const nombreB = nombreTraces.get(b.id) || 0;
+
+            return nombreB - nombreA ||
+                a.nom.localeCompare(b.nom, "fr");
+        });
+    }
+
     liste.innerHTML = "";
 
+    // Affichage des sites par massif
     massifs.forEach(massif => {
 
-        const sitesDuMassif = sites.filter(
-            site => site.massif_id === massif.id
+        const sitesDuMassif = trierSites(
+            sites.filter(site => site.massif_id === massif.id)
         );
 
         if (sitesDuMassif.length === 0) return;
@@ -274,7 +308,9 @@ async function chargerListeSites() {
     });
 
     // Sites sans massif
-    const sitesSansMassif = sites.filter(site => !site.massif_id);
+    const sitesSansMassif = trierSites(
+        sites.filter(site => !site.massif_id)
+    );
 
     if (sitesSansMassif.length > 0) {
 
@@ -303,6 +339,7 @@ async function chargerListeSites() {
         liste.appendChild(details);
     }
 }
+
         chargerPointsDecollage();
 		
 chargerListeSites();

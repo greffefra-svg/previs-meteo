@@ -685,48 +685,7 @@ async function chargerVol() {
     titre.textContent = vol.titre || "Fiche de vol";
 
 
-    // =====================================
-    // AFFICHAGE CONDITIONNEL DU BLOC RANDONNÉE
-    // =====================================
-
-    const typesMontee = (vol.type_montee || "")
-        .split(",")
-        .map(type => type.trim().toLowerCase());
-
-    const afficherRandonnee = typesMontee.some(type =>
-        type === "rando" ||
-        (type.startsWith("mixte ") && type.endsWith("/rando"))
-    );
-
-    const blocRandonnee = afficherRandonnee ? `
-
-        <section class="fiche-section bloc-randonnee">
-
-            <h2>Randonnée</h2>
-
-            <div class="infos-randonnee">
-
-                <div>
-                    <strong>D+</strong>
-                    <span>${afficherValeur(vol.d_plus)} m</span>
-                </div>
-
-                <div>
-                    <strong>Temps de marche</strong>
-                    <span>${afficherValeur(vol.temps_marche)}</span>
-                </div>
-
-                <div>
-                    <strong>Distance de marche</strong>
-                    <span>${afficherValeur(vol.distance_marche)} km</span>
-                </div>
-
-            </div>
-
-        </section>
-
-    ` : "";
-
+   
 
     // =====================================
     // BLOC INFORMATIONS DU VOL
@@ -775,7 +734,15 @@ async function chargerVol() {
                     <span>${echapper(vol.compagnons)}</span>
                 </div>
             ` : ""}
+${session && infosPrivees ? `
+    <div class="liens-vol-prives">
 
+        ${afficherLienPrive(infosPrivees.lien_syride, "Syride")}
+        ${afficherLienPrive(infosPrivees.lien_xcontest, "XContest")}
+        ${afficherLienPrive(infosPrivees.lien_sporttrackslive, "SportTrackLive")}
+
+    </div>
+` : ""}
         </section>
 
     `;
@@ -873,19 +840,59 @@ async function chargerVol() {
                 </div>
             ` : ""}
 
-            <div class="liens-vol-prives">
-
-                ${afficherLienPrive(infosPrivees.lien_visugpx, "VisuGPX")}
-                ${afficherLienPrive(infosPrivees.lien_syride, "Syride")}
-                ${afficherLienPrive(infosPrivees.lien_xcontest, "XContest")}
-                ${afficherLienPrive(infosPrivees.lien_sporttrackslive, "SportTrackLive")}
-
-            </div>
+            
 
         </section>
 
     ` : "";
 
+ // =====================================
+    // AFFICHAGE CONDITIONNEL DU BLOC RANDONNÉE
+    // =====================================
+
+    const typesMontee = (vol.type_montee || "")
+        .split(",")
+        .map(type => type.trim().toLowerCase());
+
+    const afficherRandonnee = typesMontee.some(type =>
+        type === "rando" ||
+        (type.startsWith("mixte ") && type.endsWith("/rando"))
+    );
+
+   const blocRandonnee = afficherRandonnee ? `
+
+    <section class="fiche-section bloc-randonnee">
+
+        <h2>Randonnée</h2>
+
+        <div class="infos-randonnee">
+
+            <div>
+                <strong>D+</strong>
+                <span>${afficherValeur(vol.d_plus)} m</span>
+            </div>
+
+            <div>
+                <strong>Temps de marche</strong>
+                <span>${afficherValeur(vol.temps_marche)}</span>
+            </div>
+
+            <div>
+                <strong>Distance de marche</strong>
+                <span>${afficherValeur(vol.distance_marche)} km</span>
+            </div>
+
+        </div>
+
+        ${session && infosPrivees?.lien_visugpx ? `
+            <div class="liens-vol-prives">
+                ${afficherLienPrive(infosPrivees.lien_visugpx, "VisuGPX")}
+            </div>
+        ` : ""}
+
+    </section>
+
+` : "";
 
     // =====================================
     // STATISTIQUES DES TRACES

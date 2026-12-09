@@ -771,7 +771,7 @@ async function chargerVol() {
         <section class="fiche-section bloc-prive">
 
             <h2>Informations personnelles</h2>
-
+<div class="fiche-section-interieur">
             ${infosPrivees.recit ? `
                 <div class="recit-vol">
                     <h3>Récit</h3>
@@ -780,7 +780,7 @@ async function chargerVol() {
             ` : ""}
 
             
-
+</div>
         </section>
 
     ` : "";
@@ -793,7 +793,7 @@ const blocInfosVol = `
     <section class="fiche-section bloc-infos-vol">
 
         <h2>Informations du vol</h2>
-
+<div class="fiche-section-interieur">
         <div class="infos-vol">
 
             <div>
@@ -840,7 +840,7 @@ const blocInfosVol = `
                 ${afficherLienPrive(infosPrivees.lien_sporttrackslive, "SportTrackLive")}
             </div>
         ` : ""}
-
+</div>
     </section>
 
 `;
@@ -862,7 +862,7 @@ const blocInfosVol = `
     <section class="fiche-section bloc-randonnee">
 
         <h2>Randonnée</h2>
-
+<div class="fiche-section-interieur">
         <div class="infos-randonnee">
 
             <div>
@@ -887,7 +887,7 @@ const blocInfosVol = `
                 ${afficherLienPrive(infosPrivees.lien_visugpx, "VisuGPX")}
             </div>
         ` : ""}
-
+</div>
     </section>
 
 ` : "";

@@ -2447,3 +2447,17 @@ button.bouton-import-photos:disabled {
 .bloc-infos-vol {
     background-color: #f8e2c8;
 }
+/* Bloc informations personnelles */
+
+.bloc-prive {
+    background-color: #e6dff0;
+}
+/* =====================================
+   RECTANGLE INTERIEUR DES BLOCS COLORES
+===================================== */
+
+.fiche-section-interieur {
+    background: rgba(255, 255, 255, 0.60);
+    padding: 20px 22px;
+    box-sizing: border-box;
+}

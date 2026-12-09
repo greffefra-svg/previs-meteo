@@ -637,7 +637,39 @@ async function chargerFormulaireModification() {
     // Génération du formulaire
 
 zone.innerHTML = genererFormulaireVol(voiles || [], sites || []);
+// Ajouter une nouvelle voile
+document.getElementById("ajouter-voile").addEventListener("click", async () => {
+    const champNom = document.getElementById("nouvelle-voile");
+    const nom = champNom.value.trim();
 
+    if (!nom) {
+        alert("Saisis le nom de la voile.");
+        return;
+    }
+
+    const { data: nouvelleVoile, error } = await supabase
+        .from("voiles")
+        .insert({ nom })
+        .select("id, nom")
+        .single();
+
+    if (error) {
+        console.error("Erreur lors de l'ajout de la voile :", error);
+        alert("Impossible d'ajouter cette voile. Vérifie qu'elle n'existe pas déjà.");
+        return;
+    }
+
+    const selectVoile = document.getElementById("voile-vol");
+    const option = document.createElement("option");
+
+    option.value = nouvelleVoile.id;
+    option.textContent = nouvelleVoile.nom;
+
+    selectVoile.appendChild(option);
+    selectVoile.value = nouvelleVoile.id;
+
+    champNom.value = "";
+});
 // Chargement des traces du site et présélection
 const selectSite = document.getElementById("site-vol");
 const selectTrace = document.getElementById("trace-site-vol");

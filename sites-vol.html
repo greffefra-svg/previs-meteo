@@ -209,6 +209,7 @@ async function chargerPointsDecollage() {
 }
 
 
+
 async function chargerListeSites() {
 
     const liste = document.getElementById("liste-sites-massifs");
@@ -218,8 +219,7 @@ async function chargerListeSites() {
     // Récupération des massifs
     const { data: massifs, error: erreurMassifs } = await supabase
         .from("massifs")
-        .select("id, nom")
-        .order("nom");
+        .select("id, nom");
 
     if (erreurMassifs) {
         console.error("Erreur de chargement des massifs :", erreurMassifs);
@@ -230,8 +230,7 @@ async function chargerListeSites() {
     // Récupération des sites
     const { data: sites, error: erreurSites } = await supabase
         .from("sites")
-        .select("id, nom, massif_id")
-        .order("nom");
+        .select("id, nom, massif_id");
 
     if (erreurSites) {
         console.error("Erreur de chargement des sites :", erreurSites);
@@ -239,60 +238,36 @@ async function chargerListeSites() {
         return;
     }
 
-    // Récupération des randonnées associées aux sites
-    const { data: traces, error: erreurTraces } = await supabase
-        .from("sites_traces")
-        .select("id, site_id");
-
-    if (erreurTraces) {
-        console.error("Erreur de chargement des randonnées :", erreurTraces);
-        liste.textContent = "Impossible de charger les randonnées.";
-        return;
-    }
-
-    // Comptage des randonnées par site
-    const nombreTraces = new Map();
-
-    traces.forEach(trace => {
-        nombreTraces.set(
-            trace.site_id,
-            (nombreTraces.get(trace.site_id) || 0) + 1
+    // Classement des massifs par nombre de sites décroissant
+    const massifsTries = massifs
+        .map(massif => ({
+            ...massif,
+            sitesDuMassif: sites
+                .filter(site => site.massif_id === massif.id)
+                .sort((a, b) => a.nom.localeCompare(b.nom, "fr"))
+        }))
+        .filter(massif => massif.sitesDuMassif.length > 0)
+        .sort((a, b) =>
+            b.sitesDuMassif.length - a.sitesDuMassif.length ||
+            a.nom.localeCompare(b.nom, "fr")
         );
-    });
-
-    // Fonction de tri : nombre de randonnées décroissant
-    function trierSites(sites) {
-        return sites.sort((a, b) => {
-            const nombreA = nombreTraces.get(a.id) || 0;
-            const nombreB = nombreTraces.get(b.id) || 0;
-
-            return nombreB - nombreA ||
-                a.nom.localeCompare(b.nom, "fr");
-        });
-    }
 
     liste.innerHTML = "";
 
-    // Affichage des sites par massif
-    massifs.forEach(massif => {
-
-        const sitesDuMassif = trierSites(
-            sites.filter(site => site.massif_id === massif.id)
-        );
-
-        if (sitesDuMassif.length === 0) return;
+    // Affichage des massifs
+    massifsTries.forEach(massif => {
 
         const details = document.createElement("details");
         details.className = "groupe-massif";
 
         const titre = document.createElement("summary");
-        titre.textContent = `${massif.nom} (${sitesDuMassif.length})`;
+        titre.textContent = `${massif.nom} (${massif.sitesDuMassif.length})`;
 
         details.appendChild(titre);
 
         const ul = document.createElement("ul");
 
-        sitesDuMassif.forEach(site => {
+        massif.sitesDuMassif.forEach(site => {
             const li = document.createElement("li");
             const lien = document.createElement("a");
 
@@ -308,9 +283,9 @@ async function chargerListeSites() {
     });
 
     // Sites sans massif
-    const sitesSansMassif = trierSites(
-        sites.filter(site => !site.massif_id)
-    );
+    const sitesSansMassif = sites
+        .filter(site => !site.massif_id)
+        .sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
 
     if (sitesSansMassif.length > 0) {
 
@@ -339,6 +314,7 @@ async function chargerListeSites() {
         liste.appendChild(details);
     }
 }
+
 
         chargerPointsDecollage();
 		

@@ -2425,3 +2425,14 @@ button.bouton-import-photos:disabled {
     color: #444;
 }
 
+/* Conservation du style des boutons-liens dans les fiches de vol */
+
+.fiche-section .liens-vol-prives a {
+    color: white;
+    text-decoration: none;
+}
+
+.fiche-section .liens-vol-prives a:hover {
+    color: white;
+    background: #32617f;
+}

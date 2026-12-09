@@ -2440,24 +2440,26 @@ button.bouton-import-photos:disabled {
    COULEURS DES BLOCS DE LA FICHE DE VOL
 ===================================== */
 
-.bloc-randonnee {
+#fiche-vol .fiche-section.bloc-randonnee {
     background-color: #d4e5dc;
 }
 
-.bloc-infos-vol {
+#fiche-vol .fiche-section.bloc-infos-vol {
     background-color: #f8e2c8;
 }
-/* Bloc informations personnelles */
 
-.bloc-prive {
+#fiche-vol .fiche-section.bloc-prive {
     background-color: #e6dff0;
 }
+
 /* =====================================
-   RECTANGLE INTERIEUR DES BLOCS COLORES
+   RECTANGLE BLANC INTERIEUR
 ===================================== */
 
-.fiche-section-interieur {
-    background: rgba(255, 255, 255, 0.60);
+#fiche-vol .fiche-section-interieur {
+    display: block;
+    background-color: rgba(255, 255, 255, 0.60);
     padding: 20px 22px;
     box-sizing: border-box;
+    margin-top: 0;
 }

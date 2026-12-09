@@ -688,67 +688,6 @@ async function chargerVol() {
    
 
     // =====================================
-    // BLOC INFORMATIONS DU VOL
-    // =====================================
-
-    const blocInfosVol = `
-
-        <section class="fiche-section bloc-infos-vol">
-
-            <h2>Informations du vol</h2>
-
-            <div class="infos-vol">
-
-                <div>
-                    <strong>Type de montée</strong>
-                    <span>${afficherValeur(vol.type_montee)}</span>
-                </div>
-
-                <div>
-                    <strong>Voile</strong>
-                    <span>${afficherValeur(vol.voiles?.nom)}</span>
-                </div>
-
-                <div>
-                    <strong>Type de vol</strong>
-                    <span>${afficherValeur(vol.type_vol)}</span>
-                </div>
-
-                <div>
-                    <strong>Type d'atterrissage</strong>
-                    <span>${afficherValeur(vol.type_atterrissage)}</span>
-                </div>
-
-            </div>
-
-            ${vol.particularites ? `
-                <div class="info-complementaire">
-                    <strong>Particularités</strong>
-                    <p>${echapper(vol.particularites)}</p>
-                </div>
-            ` : ""}
-
-            ${vol.compagnons ? `
-                <div class="info-complementaire">
-                    <strong>Compagnons</strong>
-                    <span>${echapper(vol.compagnons)}</span>
-                </div>
-            ` : ""}
-${session && infosPrivees ? `
-    <div class="liens-vol-prives">
-
-        ${afficherLienPrive(infosPrivees.lien_syride, "Syride")}
-        ${afficherLienPrive(infosPrivees.lien_xcontest, "XContest")}
-        ${afficherLienPrive(infosPrivees.lien_sporttrackslive, "SportTrackLive")}
-
-    </div>
-` : ""}
-        </section>
-
-    `;
-
-
-    // =====================================
     // VÉRIFICATION DE LA CONNEXION UTILISATEUR
     // =====================================
 
@@ -845,7 +784,65 @@ ${session && infosPrivees ? `
         </section>
 
     ` : "";
+// =====================================
+// BLOC INFORMATIONS DU VOL
+// =====================================
 
+const blocInfosVol = `
+
+    <section class="fiche-section bloc-infos-vol">
+
+        <h2>Informations du vol</h2>
+
+        <div class="infos-vol">
+
+            <div>
+                <strong>Type de montée</strong>
+                <span>${afficherValeur(vol.type_montee)}</span>
+            </div>
+
+            <div>
+                <strong>Voile</strong>
+                <span>${afficherValeur(vol.voiles?.nom)}</span>
+            </div>
+
+            <div>
+                <strong>Type de vol</strong>
+                <span>${afficherValeur(vol.type_vol)}</span>
+            </div>
+
+            <div>
+                <strong>Type d'atterrissage</strong>
+                <span>${afficherValeur(vol.type_atterrissage)}</span>
+            </div>
+
+        </div>
+
+        ${vol.particularites ? `
+            <div class="info-complementaire">
+                <strong>Particularités</strong>
+                <p>${echapper(vol.particularites)}</p>
+            </div>
+        ` : ""}
+
+        ${vol.compagnons ? `
+            <div class="info-complementaire">
+                <strong>Compagnons</strong>
+                <span>${echapper(vol.compagnons)}</span>
+            </div>
+        ` : ""}
+
+        ${session && infosPrivees ? `
+            <div class="liens-vol-prives">
+                ${afficherLienPrive(infosPrivees.lien_syride, "Syride")}
+                ${afficherLienPrive(infosPrivees.lien_xcontest, "XContest")}
+                ${afficherLienPrive(infosPrivees.lien_sporttrackslive, "SportTrackLive")}
+            </div>
+        ` : ""}
+
+    </section>
+
+`;
  // =====================================
     // AFFICHAGE CONDITIONNEL DU BLOC RANDONNÉE
     // =====================================

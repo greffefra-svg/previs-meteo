@@ -970,21 +970,24 @@ async function chargerVol() {
 
     <p>
         ${formaterDate(vol.date)}
-        · Vol n°${afficherValeur(vol.numero_vol)}
-        · ${
+    </p>
+
+    <p>
+        ${
             vol.site_id && vol.sites?.nom
                 ? `<a href="fiche-site.html?id=${encodeURIComponent(vol.site_id)}">${echapper(vol.sites.nom)}</a>`
                 : "Site non renseigné"
         }
-        ${vol.sites_traces ? `
-            · Randonnée : <strong>${echapper(vol.sites_traces.nom || "Trace sans nom")}</strong>
-            ${vol.sites_traces.lien_visugpx ? `
-                · <a href="${echapper(vol.sites_traces.lien_visugpx)}"
-                     target="_blank"
-                     rel="noopener noreferrer">VisuGPX</a>
-            ` : ""}
-        ` : ""}
     </p>
+
+    ${vol.sites_traces ? `
+        <p>
+            Randonnée :
+            <a href="${echapper(vol.sites_traces.lien_visugpx || "#")}"
+               ${vol.sites_traces.lien_visugpx ? 'target="_blank" rel="noopener noreferrer"' : ""}
+            >${echapper(vol.sites_traces.nom || "Trace sans nom")}</a>
+        </p>
+    ` : ""}
 
 </div>
 

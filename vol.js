@@ -142,9 +142,9 @@ async function afficherPhotos(estProprietaire, session) {
         ) || photosAffichees[0];
 
     if (!photoEnVedette) {
-        zone.innerHTML = "<p>Aucune photo importée pour ce vol.</p>";
-        return;
-    }
+    zone.closest(".bloc-photos")?.remove();
+    return;
+}
 
     zone.innerHTML = `
 

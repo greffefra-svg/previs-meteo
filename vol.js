@@ -657,7 +657,12 @@ async function chargerVol() {
 
     const { data: vol, error } = await supabase
         .from("vols")
-        .select(`*, sites ( nom ), voiles ( nom )`)
+        .select(`
+    *,
+    sites ( nom ),
+    voiles ( nom ),
+    sites_traces ( id, nom, lien_visugpx )
+`)
         .eq("id", volId)
         .single();
 
@@ -968,11 +973,17 @@ async function chargerVol() {
         · Vol n°${afficherValeur(vol.numero_vol)}
         · ${
             vol.site_id && vol.sites?.nom
-                ? `<a href="fiche-site.html?id=${encodeURIComponent(vol.site_id)}">
-                    ${echapper(vol.sites.nom)}
-                   </a>`
+                ? `<a href="fiche-site.html?id=${encodeURIComponent(vol.site_id)}">${echapper(vol.sites.nom)}</a>`
                 : "Site non renseigné"
         }
+        ${vol.sites_traces ? `
+            · Randonnée : <strong>${echapper(vol.sites_traces.nom || "Trace sans nom")}</strong>
+            ${vol.sites_traces.lien_visugpx ? `
+                · <a href="${echapper(vol.sites_traces.lien_visugpx)}"
+                     target="_blank"
+                     rel="noopener noreferrer">VisuGPX</a>
+            ` : ""}
+        ` : ""}
     </p>
 
 </div>

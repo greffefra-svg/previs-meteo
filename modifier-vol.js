@@ -634,7 +634,61 @@ async function chargerFormulaireModification() {
 
     // Génération du formulaire
 
-    zone.innerHTML = genererFormulaireVol(voiles || [], sites || []);
+    // Génération du formulaire
+
+zone.innerHTML = genererFormulaireVol(voiles || [], sites || []);
+
+// Chargement des traces du site et présélection
+const selectSite = document.getElementById("site-vol");
+const selectTrace = document.getElementById("trace-site-vol");
+
+async function chargerTracesSite(siteId, traceId = null) {
+
+    selectTrace.replaceChildren();
+
+    const optionVide = document.createElement("option");
+    optionVide.value = "";
+    optionVide.textContent = "Aucune trace sélectionnée";
+    selectTrace.appendChild(optionVide);
+
+    if (!siteId) {
+        selectTrace.disabled = true;
+        return;
+    }
+
+    const { data: traces, error } = await supabase
+        .from("sites_traces")
+        .select("id, nom")
+        .eq("site_id", siteId)
+        .order("nom");
+
+    if (error) {
+        console.error("Erreur de chargement des traces :", error);
+        selectTrace.disabled = true;
+        return;
+    }
+
+    traces.forEach(trace => {
+        const option = document.createElement("option");
+        option.value = trace.id;
+        option.textContent = trace.nom || "Trace sans nom";
+        selectTrace.appendChild(option);
+    });
+
+    selectTrace.disabled = traces.length === 0;
+
+    if (traceId) {
+        selectTrace.value = traceId;
+    }
+}
+
+// Chargement initial avec la trace déjà enregistrée
+await chargerTracesSite(vol.site_id, vol.trace_id);
+
+// Actualisation lorsque le site change
+selectSite.addEventListener("change", () => {
+    chargerTracesSite(selectSite.value);
+});
 document.getElementById("importer-google-photos")
     .addEventListener("click", importerDepuisGooglePhotos);
     // Préremplissage des informations principales
@@ -730,6 +784,7 @@ document.getElementById("importer-google-photos")
                 titre: document.getElementById("titre-vol-formulaire").value,
                 voile_id: document.getElementById("voile-vol").value || null,
                 site_id: document.getElementById("site-vol").value || null,
+				trace_id: document.getElementById("trace-site-vol").value || null,
                 type_montee: typesMontee.join(", "),
                 type_vol: document.getElementById("type-vol").value,
                 type_atterrissage: document.getElementById("type-atterrissage").value,

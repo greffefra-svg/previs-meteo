@@ -968,12 +968,10 @@ async function chargerVol() {
 
        <div class="fiche-entete">
 
-    <p>
+     <p>
         ${formaterDate(vol.date)}
-    </p>
-
-    <p>
-        ${
+        · Vol n°${afficherValeur(vol.numero_vol)}
+        · ${
             vol.site_id && vol.sites?.nom
                 ? `<a href="fiche-site.html?id=${encodeURIComponent(vol.site_id)}">${echapper(vol.sites.nom)}</a>`
                 : "Site non renseigné"

@@ -816,6 +816,7 @@ const blocInfosVol = `
                 <span>${afficherValeur(vol.type_atterrissage)}</span>
             </div>
 
+
         </div>
 
         ${vol.particularites ? `

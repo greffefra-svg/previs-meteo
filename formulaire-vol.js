@@ -50,9 +50,15 @@ export function genererFormulaireVol(voiles = [], sites = []) {
 <label for="site-vol">Site de vol</label>
 <select id="site-vol">
     <option value="">Choisir un site...</option>
-    ${sites.map(site => `
+    ${[...sites]
+    .sort((a, b) => a.nom.localeCompare(b.nom, "fr"))
+    .map(site => `
         <option value="${site.id}">${site.nom}</option>
     `).join("")}
+</select>
+<label for="trace-site-vol">Trace utilisée (facultatif)</label>
+<select id="trace-site-vol" disabled>
+    <option value="">Aucune trace sélectionnée</option>
 </select>
             <fieldset>
                 <legend>Type de montée</legend>

@@ -428,6 +428,49 @@ if (erreurSites) {
 }
     // Affichage direct du formulaire dans la page
     zone.innerHTML = genererFormulaireVol(voiles || [], sites || []);
+	// Sélection des traces associées au site
+const selectSite = document.getElementById("site-vol");
+const selectTrace = document.getElementById("trace-site-vol");
+
+async function chargerTracesSite(siteId) {
+
+    selectTrace.replaceChildren();
+
+    const optionVide = document.createElement("option");
+    optionVide.value = "";
+    optionVide.textContent = "Aucune trace sélectionnée";
+    selectTrace.appendChild(optionVide);
+
+    if (!siteId) {
+        selectTrace.disabled = true;
+        return;
+    }
+
+    const { data: traces, error } = await supabase
+        .from("sites_traces")
+        .select("id, nom")
+        .eq("site_id", siteId)
+        .order("nom");
+
+    if (error) {
+        console.error("Erreur de chargement des traces :", error);
+        selectTrace.disabled = true;
+        return;
+    }
+
+    traces.forEach(trace => {
+        const option = document.createElement("option");
+        option.value = trace.id;
+        option.textContent = trace.nom || "Trace sans nom";
+        selectTrace.appendChild(option);
+    });
+
+    selectTrace.disabled = traces.length === 0;
+}
+
+selectSite.addEventListener("change", () => {
+    chargerTracesSite(selectSite.value);
+});
 // Préparation du bouton Google Photos
 const boutonGoogle = document.getElementById("importer-google-photos");
 
@@ -574,6 +617,7 @@ googleIdentityReady
                 date,
                 titre,
                 site_id: document.getElementById("site-vol").value || null,
+				trace_id: document.getElementById("trace-site-vol").value || null,
                 voile_id: document.getElementById("voile-vol").value,
                 type_montee: typeMontee,
                 type_vol: typeVol,

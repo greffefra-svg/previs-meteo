@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test stockage R2</title>
+</head>
+<body>
+
+    <h1>Test du stockage Cloudflare R2</h1>
+
+    <p>Sélectionne une photo pour tester son envoi.</p>
+
+    <input type="file" id="fichier-photo" accept="image/*">
+
+    <button id="envoyer">Envoyer la photo</button>
+
+    <p id="message"></p>
+
+    <div id="resultat" style="display:none;">
+        <h2>Photo enregistrée dans R2</h2>
+        <img id="photo-test" style="max-width:500px;max-height:400px;">
+        <p>
+            <button id="supprimer">Supprimer la photo de R2</button>
+        </p>
+    </div>
+
+    <script type="module">
+        import { supabase } from "./supabase-client.js";
+
+        const URL_WORKER = "https://carnet-vol-medias.greffe-fra.workers.dev";
+
+        const champFichier = document.getElementById("fichier-photo");
+        const boutonEnvoyer = document.getElementById("envoyer");
+        const boutonSupprimer = document.getElementById("supprimer");
+        const message = document.getElementById("message");
+        const resultat = document.getElementById("resultat");
+        const image = document.getElementById("photo-test");
+
+        let cheminPhoto = null;
+        let jeton = null;
+
+        function afficherMessage(texte) {
+            message.textContent = texte;
+        }
+
+        function urlPhoto(chemin) {
+            return URL_WORKER + "/photo/" +
+                chemin.split("/").map(encodeURIComponent).join("/");
+        }
+
+        async function recupererSession() {
+            const { data, error } = await supabase.auth.getSession();
+
+            if (error) throw error;
+
+            if (!data.session) {
+                throw new Error("Tu dois être connecté à ton compte.");
+            }
+
+            return data.session;
+        }
+
+        boutonEnvoyer.addEventListener("click", async () => {
+            try {
+                const fichier = champFichier.files[0];
+
+                if (!fichier) {
+                    afficherMessage("Sélectionne d'abord une photo.");
+                    return;
+                }
+
+                afficherMessage("Vérification de la connexion...");
+
+                const session = await recupererSession();
+                jeton = session.access_token;
+
+                const extensions = {
+                    "image/jpeg": "jpg",
+                    "image/png": "png",
+                    "image/webp": "webp",
+                    "image/avif": "avif"
+                };
+
+                const extension = extensions[fichier.type];
+
+                if (!extension) {
+                    throw new Error("Format non pris en charge : " + fichier.type);
+                }
+
+                cheminPhoto =
+                    session.user.id +
+                    "/test-r2/" +
+                    crypto.randomUUID() +
+                    "." + extension;
+
+                afficherMessage("Envoi de la photo vers R2...");
+
+                const reponse = await fetch(urlPhoto(cheminPhoto), {
+                    method: "PUT",
+                    headers: {
+                        "Authorization": "Bearer " + jeton,
+                        "Content-Type": fichier.type
+                    },
+                    body: fichier
+                });
+
+                const texte = await reponse.text();
+
+                if (!reponse.ok) {
+                    throw new Error("Erreur " + reponse.status + " : " + texte);
+                }
+
+                afficherMessage("Envoi réussi : " + texte);
+
+                image.src = urlPhoto(cheminPhoto) + "?t=" + Date.now();
+                resultat.style.display = "block";
+
+            } catch (erreur) {
+                afficherMessage("ÉCHEC : " + erreur.message);
+                console.error(erreur);
+            }
+        });
+
+        boutonSupprimer.addEventListener("click", async () => {
+            try {
+                if (!cheminPhoto || !jeton) {
+                    throw new Error("Aucune photo de test à supprimer.");
+                }
+
+                afficherMessage("Suppression de la photo...");
+
+                const reponse = await fetch(urlPhoto(cheminPhoto), {
+                    method: "DELETE",
+                    headers: {
+                        "Authorization": "Bearer " + jeton
+                    }
+                });
+
+                const texte = await reponse.text();
+
+                if (!reponse.ok) {
+                    throw new Error("Erreur " + reponse.status + " : " + texte);
+                }
+
+                image.removeAttribute("src");
+                resultat.style.display = "none";
+                cheminPhoto = null;
+
+                afficherMessage("Suppression réussie : " + texte);
+
+            } catch (erreur) {
+                afficherMessage("ÉCHEC : " + erreur.message);
+                console.error(erreur);
+            }
+        });
+    </script>
+
+</body>
+</html>

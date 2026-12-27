@@ -5,6 +5,10 @@ import {
     importerGPX
 } from "./gestion-medias-vol.js";
 import {
+    envoyerPhotoR2,
+    supprimerPhotoR2
+} from "./gestion-medias-photos.js";
+import {
     genererFormulaireVol
 } from "./formulaire-vol.js";
 
@@ -353,6 +357,7 @@ async function terminerSelectionGoogle() {
     }
 }
 async function importerPhotos(volId, fichiers, session) {
+
     if (!fichiers || fichiers.length === 0) return;
 
     const { data: dernierePhoto, error: erreurOrdre } = await supabase
@@ -368,15 +373,11 @@ async function importerPhotos(volId, fichiers, session) {
     let ordre = (dernierePhoto?.ordre ?? 0) + 1;
 
     for (const fichier of fichiers) {
-        const nom = fichier.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-        const chemin = `${session.user.id}/${volId}/${Date.now()}-${ordre}-${nom}`;
 
-        const { error: erreurUpload } = await supabase.storage
-            .from("vol-photos")
-            .upload(chemin, fichier);
+        // Envoi de la photo compressée vers Cloudflare R2
+        const chemin = await envoyerPhotoR2(fichier, volId);
 
-        if (erreurUpload) throw erreurUpload;
-
+        // Enregistrement de la référence dans Supabase
         const { error: erreurInsertion } = await supabase
             .from("vol_photos")
             .insert({
@@ -387,10 +388,7 @@ async function importerPhotos(volId, fichiers, session) {
             });
 
         if (erreurInsertion) {
-            await supabase.storage
-                .from("vol-photos")
-                .remove([chemin]);
-
+            await supprimerPhotoR2(chemin);
             throw erreurInsertion;
         }
 

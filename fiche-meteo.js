@@ -76,7 +76,28 @@ function afficherSite(site) {
 
     document.getElementById("meteoparapente-widget").src =
         site.meteoparapente_url || "";
+	
+	     // Liens vers les sites complets
+    const liens = [
+        ["lien-meteoblue", site.meteoblue_widget_url],
+        ["lien-meteociel", site.meteociel_url],
+        ["lien-balisewatch", site.balisewatch_url],
+        ["lien-meteoparapente", site.meteoparapente_url]
+    ];
 
+    liens.forEach(([id, url]) => {
+        const lien = document.getElementById(id);
+
+        if (!lien) return;
+
+        if (url) {
+            lien.href = url;
+            lien.hidden = false;
+        } else {
+            lien.removeAttribute("href");
+            lien.hidden = true;
+        }
+    });
     // Bouton Météoblue AIR
     const boutonAir = document.getElementById("bouton-meteoblue-air");
 

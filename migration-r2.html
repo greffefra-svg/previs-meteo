@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Migration des photos vers R2</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        main {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        #progression {
+            margin: 20px 0;
+            font-weight: bold;
+        }
+
+        progress {
+            width: 100%;
+            height: 24px;
+        }
+
+        #journal {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f3f3f3;
+            border-radius: 6px;
+            max-height: 350px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            font-size: 14px;
+        }
+
+        #bouton-migrer {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="menu-principal"></div>
+    <script src="menu.js"></script>
+
+    <main>
+        <h1>Migration des photos vers R2</h1>
+
+        <p>
+            Cette opération copie les photos de Supabase vers Cloudflare R2.
+            Les photos originales ne seront pas supprimées.
+        </p>
+
+        <p id="statut-session">Vérification de la connexion...</p>
+
+        <button id="bouton-migrer" class="bouton-action-vol" disabled>
+            Lancer la migration
+        </button>
+
+        <div id="progression">En attente.</div>
+
+        <progress id="barre-progression" value="0" max="1"></progress>
+
+        <div id="journal"></div>
+    </main>
+
+    <script type="module">
+        import { supabase } from "./supabase-client.js";
+        import {
+            envoyerPhotoR2,
+            supprimerPhotoR2
+        } from "./gestion-medias-photos.js";
+
+        const bouton = document.getElementById("bouton-migrer");
+        const statutSession = document.getElementById("statut-session");
+        const progression = document.getElementById("progression");
+        const barre = document.getElementById("barre-progression");
+        const journal = document.getElementById("journal");
+
+        let session = null;
+
+        function ecrire(message) {
+            journal.textContent += message + "\n";
+            journal.scrollTop = journal.scrollHeight;
+        }
+
+        function actualiserProgression(traitees, total) {
+            barre.max = total || 1;
+            barre.value = traitees;
+            progression.textContent =
+                `${traitees} / ${total} photos traitées`;
+        }
+
+        async function verifierConnexion() {
+            const { data, error } = await supabase.auth.getSession();
+
+            if (error || !data.session) {
+                statutSession.textContent =
+                    "Tu dois être connecté pour lancer la migration.";
+                return;
+            }
+
+            session = data.session;
+
+            statutSession.textContent =
+                `Connecté : ${session.user.email}`;
+
+            bouton.disabled = false;
+        }
+
+        async function migrerPhotoVol(photo) {
+
+            const { data: fichier, error: erreurTelechargement } =
+                await supabase.storage
+                    .from("vol-photos")
+                    .download(photo.storage_path);
+
+            if (erreurTelechargement) {
+                throw new Error(
+                    "Téléchargement Supabase : " +
+                    erreurTelechargement.message
+                );
+            }
+
+            const image = new File(
+                [fichier],
+                "photo-a-migrer.jpg",
+                { type: "image/jpeg" }
+            );
+
+            const nouveauChemin = await envoyerPhotoR2(
+                image,
+                photo.vol_id
+            );
+
+            const { data, error } = await supabase
+                .from("vol_photos")
+                .update({ storage_path: nouveauChemin })
+                .eq("id", photo.id)
+                .eq("storage_path", photo.storage_path)
+                .select("id")
+                .maybeSingle();
+
+            if (error || !data) {
+                try {
+                    await supprimerPhotoR2(nouveauChemin);
+                } catch (erreurSuppression) {
+                    console.error(
+                        "Nettoyage R2 impossible :",
+                        erreurSuppression
+                    );
+                }
+
+                throw new Error(
+                    error?.message ||
+                    "La référence en base n'a pas été mise à jour."
+                );
+            }
+        }
+
+        async function migrerPhotoSite(site) {
+
+            const { data: fichier, error: erreurTelechargement } =
+                await supabase.storage
+                    .from("sites-photos")
+                    .download(site.photo_principale);
+
+            if (erreurTelechargement) {
+                throw new Error(
+                    "Téléchargement Supabase : " +
+                    erreurTelechargement.message
+                );
+            }
+
+            const image = new File(
+                [fichier],
+                "photo-a-migrer.jpg",
+                { type: "image/jpeg" }
+            );
+
+            const nouveauChemin = await envoyerPhotoR2(
+                image,
+                "sites"
+            );
+
+            const { data, error } = await supabase
+                .from("sites")
+                .update({ photo_principale: nouveauChemin })
+                .eq("id", site.id)
+                .eq("photo_principale", site.photo_principale)
+                .select("id")
+                .maybeSingle();
+
+            if (error || !data) {
+                try {
+                    await supprimerPhotoR2(nouveauChemin);
+                } catch (erreurSuppression) {
+                    console.error(
+                        "Nettoyage R2 impossible :",
+                        erreurSuppression
+                    );
+                }
+
+                throw new Error(
+                    error?.message ||
+                    "La référence du site n'a pas été mise à jour."
+                );
+            }
+        }
+
+        async function lancerMigration() {
+
+            if (!session) return;
+
+            if (!confirm(
+                "Lancer la migration des photos vers R2 ? " +
+                "Aucun original ne sera supprimé."
+            )) return;
+
+            bouton.disabled = true;
+            journal.textContent = "";
+
+            let reussies = 0;
+            let echecs = 0;
+            let traitees = 0;
+
+            try {
+                ecrire("Récupération des photos des vols...");
+
+                const { data: photosVol, error: erreurVol } =
+                    await supabase
+                        .from("vol_photos")
+                        .select("id, vol_id, storage_path, owner_id");
+
+                if (erreurVol) throw erreurVol;
+
+                const volsAMigrer = photosVol.filter(photo =>
+                    photo.owner_id === session.user.id &&
+                    !photo.storage_path.startsWith("r2:")
+                );
+
+                ecrire(`${volsAMigrer.length} photo(s) de vols à migrer.`);
+
+                ecrire("Récupération des photos des sites...");
+
+                const { data: photosSites, error: erreurSites } =
+                    await supabase
+                        .from("sites")
+                        .select("id, nom, photo_principale, owner_id")
+                        .not("photo_principale", "is", null);
+
+                if (erreurSites) throw erreurSites;
+
+                const sitesAMigrer = photosSites.filter(site =>
+                    site.owner_id === session.user.id &&
+                    !site.photo_principale.startsWith("r2:")
+                );
+
+                ecrire(`${sitesAMigrer.length} photo(s) de sites à migrer.`);
+
+                const total = volsAMigrer.length + sitesAMigrer.length;
+
+                actualiserProgression(0, total);
+
+                ecrire("");
+                ecrire("Début de la migration...");
+                ecrire("");
+
+                for (const photo of volsAMigrer) {
+                    try {
+                        await migrerPhotoVol(photo);
+                        reussies++;
+                        ecrire(`OK — Vol ${photo.vol_id}`);
+                    } catch (erreur) {
+                        echecs++;
+                        ecrire(`ERREUR — Vol ${photo.vol_id} : ${erreur.message}`);
+                    }
+
+                    traitees++;
+                    actualiserProgression(traitees, total);
+                }
+
+                for (const site of sitesAMigrer) {
+                    try {
+                        await migrerPhotoSite(site);
+                        reussies++;
+                        ecrire(`OK — Site ${site.nom}`);
+                    } catch (erreur) {
+                        echecs++;
+                        ecrire(`ERREUR — Site ${site.nom} : ${erreur.message}`);
+                    }
+
+                    traitees++;
+                    actualiserProgression(traitees, total);
+                }
+
+                ecrire("");
+                ecrire("========== RÉSULTAT ==========");
+                ecrire(`Photos migrées : ${reussies}`);
+                ecrire(`Échecs : ${echecs}`);
+                ecrire("");
+                ecrire("Les originaux Supabase sont toujours conservés.");
+
+                progression.textContent =
+                    `Terminé : ${reussies} réussite(s), ${echecs} échec(s).`;
+
+            } catch (erreur) {
+                console.error(erreur);
+                ecrire("");
+                ecrire("ERREUR GÉNÉRALE : " + erreur.message);
+            }
+
+            bouton.disabled = false;
+        }
+
+        bouton.addEventListener("click", lancerMigration);
+
+        verifierConnexion();
+    </script>
+
+    <script type="module" src="auth.js"></script>
+    <script type="module" src="protection-developpement.js"></script>
+
+</body>
+</html>

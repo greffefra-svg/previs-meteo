@@ -1,5 +1,10 @@
 
 import { supabase } from "./supabase-client.js";
+import {
+    envoyerPhotoR2,
+    supprimerPhotoR2,
+    estPhotoR2
+} from "./gestion-medias-photos.js";
 // Identification du site à modifier
 const parametres = new URLSearchParams(window.location.search);
 const siteId = parametres.get("id");
@@ -23,6 +28,7 @@ const champNouveauMassif = document.getElementById("nouveau-massif");
 const boutonAjoutMassif = document.getElementById("bouton-ajout-massif");
 const message = document.getElementById("message-ajout-site");
 const boutonEnregistrer = document.getElementById("bouton-enregistrer-site");
+const boutonSupprimerPhoto = document.getElementById("bouton-supprimer-photo-site");
 // Éléments de la carte et des points GPS
 const selectCategorie = document.getElementById("categorie-nouveau-point");
 const conteneurTypeAutre = document.getElementById("type-autre-container");
@@ -738,7 +744,9 @@ async function chargerSite() {
     }
 
     siteActuel = data;
-    photoActuelle = data.photo_principale;
+photoActuelle = data.photo_principale;
+
+boutonSupprimerPhoto.hidden = !photoActuelle;
 boutonEnregistrer.disabled = false;
     champNom.value = data.nom || "";
 	champLegendePhoto.value = data.legende_photo || "";
@@ -882,7 +890,69 @@ function recupererTypesVol() {
         )
     ).map(input => input.value);
 }
+// Suppression de la photo principale
+boutonSupprimerPhoto.addEventListener("click", async () => {
 
+    const session = await verifierConnexion();
+
+    if (!session || !photoActuelle) {
+        return;
+    }
+
+    if (!confirm("Veux-tu vraiment supprimer la photo principale de ce site ?")) {
+        return;
+    }
+
+    boutonSupprimerPhoto.disabled = true;
+    boutonEnregistrer.disabled = true;
+    message.textContent = "Suppression de la photo…";
+
+    try {
+
+        // Suppression du fichier sur R2 ou Supabase
+        if (estPhotoR2(photoActuelle)) {
+
+            await supprimerPhotoR2(photoActuelle);
+
+        } else {
+
+            const { error } = await supabase.storage
+                .from("sites-photos")
+                .remove([photoActuelle]);
+
+            if (error) throw error;
+        }
+
+        // Mise à jour de la fiche du site
+        const { error } = await supabase
+            .from("sites")
+            .update({
+                photo_principale: null,
+                legende_photo: null
+            })
+            .eq("id", siteId)
+            .eq("owner_id", session.user.id);
+
+        if (error) throw error;
+
+        photoActuelle = null;
+        champLegendePhoto.value = "";
+        champPhoto.value = "";
+        boutonSupprimerPhoto.hidden = true;
+
+        message.textContent = "Photo supprimée.";
+
+    } catch (erreur) {
+
+        console.error("Erreur de suppression de la photo :", erreur);
+        message.textContent = "Impossible de supprimer la photo : " + erreur.message;
+
+    } finally {
+
+        boutonSupprimerPhoto.disabled = false;
+        boutonEnregistrer.disabled = false;
+    }
+});
 // Enregistrement du site
 formulaire.addEventListener("submit", async (event) => {
 
@@ -907,31 +977,19 @@ formulaire.addEventListener("submit", async (event) => {
     let cheminPhoto = photoActuelle;
 	let nouvellePhoto = null;
 
-    // Envoi de la photo si elle existe
+        // Envoi de la nouvelle photo sur Cloudflare R2
     const fichier = champPhoto.files[0];
 
     if (fichier) {
-
-        const extension = fichier.name.includes(".")
-            ? fichier.name.split(".").pop().toLowerCase()
-            : "jpg";
-
-        cheminPhoto = `${session.user.id}/${crypto.randomUUID()}.${extension}`;
-
-        const { error: erreurPhoto } = await supabase.storage
-            .from("sites-photos")
-            .upload(cheminPhoto, fichier, {
-                contentType: fichier.type,
-                upsert: false
-            });
-
-        if (erreurPhoto) {
-            console.error("Erreur d'envoi de la photo :", erreurPhoto);
-            message.textContent = "Impossible d'envoyer la photo.";
+        try {
+            cheminPhoto = await envoyerPhotoR2(fichier, "sites");
+            nouvellePhoto = cheminPhoto;
+        } catch (erreur) {
+            console.error("Erreur d'envoi de la photo :", erreur);
+            message.textContent = `Impossible d'envoyer la photo : ${erreur.message}`;
             boutonEnregistrer.disabled = false;
             return;
         }
-		nouvellePhoto = cheminPhoto;
     }
 
     // Mise à jour des informations du site
@@ -958,11 +1016,13 @@ if (error) {
 
     console.error("Erreur de mise à jour du site :", error);
 
-    // Suppression de la nouvelle photo si la mise à jour a échoué
+     // Suppression de la nouvelle photo R2 si la mise à jour a échoué
     if (nouvellePhoto) {
-        await supabase.storage
-            .from("sites-photos")
-            .remove([nouvellePhoto]);
+        try {
+            await supprimerPhotoR2(nouvellePhoto);
+        } catch (erreur) {
+            console.error("Erreur de suppression de la nouvelle photo R2 :", erreur);
+        }
     }
 
     message.textContent = "Impossible de mettre à jour le site.";
@@ -1188,12 +1248,25 @@ if (tracesASupprimer.length > 0) {
 }
 // Suppression de l'ancienne photo si une nouvelle a été envoyée
 if (nouvellePhoto && photoActuelle && photoActuelle !== nouvellePhoto) {
-    const { error } = await supabase.storage
-        .from("sites-photos")
-        .remove([photoActuelle]);
 
-    if (error) {
-        console.error("Erreur de suppression de l'ancienne photo :", error);
+    if (estPhotoR2(photoActuelle)) {
+
+        try {
+            await supprimerPhotoR2(photoActuelle);
+        } catch (erreur) {
+            console.error("Erreur de suppression de l'ancienne photo R2 :", erreur);
+        }
+
+    } else {
+
+        // Ancienne photo encore stockée dans Supabase
+        const { error } = await supabase.storage
+            .from("sites-photos")
+            .remove([photoActuelle]);
+
+        if (error) {
+            console.error("Erreur de suppression de l'ancienne photo Supabase :", error);
+        }
     }
 }
     message.textContent = "Site, points GPS et randonnées enregistrés. Ouverture de sa fiche…";

@@ -1,5 +1,10 @@
 
 import { supabase } from "./supabase-client.js";
+import {
+    obtenirUrlPhotoR2,
+    estPhotoR2,
+    supprimerPhotoR2
+} from "./gestion-medias-photos.js";
 
 // Éléments de la page
 const nomSite = document.getElementById("nom-site");
@@ -422,19 +427,33 @@ if (count > 0) {
         }
     }
 
-    // Suppression de la photo
-    if (data.photo_principale) {
-        const { error } = await supabase.storage
-            .from("sites-photos")
-            .remove([data.photo_principale]);
+        // Suppression de la photo
 
-        if (error) {
+    if (data.photo_principale) {
+
+        try {
+
+            if (estPhotoR2(data.photo_principale)) {
+
+                await supprimerPhotoR2(data.photo_principale);
+
+            } else {
+
+                const { error } = await supabase.storage
+                    .from("sites-photos")
+                    .remove([data.photo_principale]);
+
+                if (error) throw error;
+            }
+
+        } catch (erreur) {
+
+            console.error("Erreur de suppression de la photo :", erreur);
             message.textContent = "Impossible de supprimer la photo.";
             boutonSupprimerSite.disabled = false;
             return;
         }
     }
-
     // Suppression de la fiche (les points et traces associés sont supprimés en cascade)
     const { error } = await supabase
         .from("sites")
@@ -475,11 +494,18 @@ typesVolSite.textContent =
         : "Non renseignés";
 		
     // Photo principale
+    // Photo principale
+
     if (data.photo_principale) {
 
         let urlPhoto = data.photo_principale;
 
-        if (!urlPhoto.startsWith("http")) {
+        if (estPhotoR2(urlPhoto)) {
+
+            urlPhoto = obtenirUrlPhotoR2(urlPhoto);
+
+        } else if (!urlPhoto.startsWith("http")) {
+
             const { data: photo } = supabase.storage
                 .from("sites-photos")
                 .getPublicUrl(urlPhoto);

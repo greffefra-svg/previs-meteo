@@ -8,6 +8,11 @@ import {
     importerIGC,
     importerGPX
 } from "./gestion-medias-vol.js";
+import {
+    envoyerPhotoR2,
+    supprimerPhotoR2,
+    estPhotoR2
+} from "./gestion-medias-photos.js";
 const zone = document.getElementById("formulaire-vol");
 
 const parametres = new URLSearchParams(window.location.search);
@@ -359,6 +364,7 @@ async function terminerSelectionGoogle() {
     }
 }
 async function importerPhotos(volId, fichiers, session) {
+
     if (!fichiers || fichiers.length === 0) return;
 
     const { data: dernierePhoto, error: erreurOrdre } = await supabase
@@ -374,15 +380,11 @@ async function importerPhotos(volId, fichiers, session) {
     let ordre = (dernierePhoto?.ordre ?? 0) + 1;
 
     for (const fichier of fichiers) {
-        const nom = fichier.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-        const chemin = `${session.user.id}/${volId}/${Date.now()}-${ordre}-${nom}`;
 
-        const { error: erreurUpload } = await supabase.storage
-            .from("vol-photos")
-            .upload(chemin, fichier);
+        // Envoi vers Cloudflare R2
+        const chemin = await envoyerPhotoR2(fichier, volId);
 
-        if (erreurUpload) throw erreurUpload;
-
+        // Enregistrement de la référence dans Supabase
         const { error: erreurInsertion } = await supabase
             .from("vol_photos")
             .insert({
@@ -393,10 +395,7 @@ async function importerPhotos(volId, fichiers, session) {
             });
 
         if (erreurInsertion) {
-            await supabase.storage
-                .from("vol-photos")
-                .remove([chemin]);
-
+            await supprimerPhotoR2(chemin);
             throw erreurInsertion;
         }
 
@@ -514,53 +513,75 @@ if (formulaire) {
 
     const boutonAlbum = document.getElementById("effacer-album");
 
-    if (boutonAlbum) {
-        boutonAlbum.addEventListener("click", async () => {
+if (boutonAlbum) {
+    boutonAlbum.addEventListener("click", async () => {
 
-            if (!window.confirm(
-                "Voulez-vous vraiment supprimer toutes les photos de cet album ?"
-            )) return;
+        if (!window.confirm(
+            "Voulez-vous vraiment supprimer toutes les photos de cet album ?"
+        )) return;
 
-            try {
+        try {
 
-                const chemins = photos
-                    .map(photo => photo.storage_path)
-                    .filter(Boolean);
+            // Séparation des anciennes photos Supabase
+            // et des nouvelles photos Cloudflare R2
 
-                if (chemins.length > 0) {
-                    const { error } = await supabase.storage
-                        .from("vol-photos")
-                        .remove(chemins);
+            const photosR2 = photos.filter(photo =>
+                estPhotoR2(photo.storage_path)
+            );
 
-                    if (error) throw error;
-                }
+            const photosSupabase = photos.filter(photo =>
+                !estPhotoR2(photo.storage_path)
+            );
 
-                const { error: erreurPhotoPrincipale } = await supabase
-                    .from("vols")
-                    .update({ photo_principale: null })
-                    .eq("id", volId)
-                    .eq("owner_id", session.user.id);
+            // Suppression des photos R2
+            for (const photo of photosR2) {
+                await supprimerPhotoR2(photo.storage_path);
+            }
 
-                if (erreurPhotoPrincipale) throw erreurPhotoPrincipale;
+            // Suppression des anciennes photos Supabase
+            const anciensChemins = photosSupabase
+                .map(photo => photo.storage_path)
+                .filter(Boolean);
 
-                const { error } = await supabase
-                    .from("vol_photos")
-                    .delete()
-                    .eq("vol_id", volId)
-                    .eq("owner_id", session.user.id);
+            if (anciensChemins.length > 0) {
+                const { error } = await supabase.storage
+                    .from("vol-photos")
+                    .remove(anciensChemins);
 
                 if (error) throw error;
-
-                alert("L'album photos a été supprimé.");
-                window.location.reload();
-
-            } catch (erreur) {
-
-                console.error(erreur);
-                alert("Erreur lors de la suppression de l'album :\n\n" + erreur.message);
             }
-        });
-    }
+
+            // Suppression de la référence à la photo principale
+            const { error: erreurPhotoPrincipale } = await supabase
+                .from("vols")
+                .update({ photo_principale: null })
+                .eq("id", volId)
+                .eq("owner_id", session.user.id);
+
+            if (erreurPhotoPrincipale) throw erreurPhotoPrincipale;
+
+            // Suppression des références dans la base de données
+            const { error } = await supabase
+                .from("vol_photos")
+                .delete()
+                .eq("vol_id", volId)
+                .eq("owner_id", session.user.id);
+
+            if (error) throw error;
+
+            alert("L'album photos a été supprimé.");
+            window.location.reload();
+
+        } catch (erreur) {
+
+            console.error(erreur);
+            alert(
+                "Erreur lors de la suppression de l'album :\n\n" +
+                erreur.message
+            );
+        }
+    });
+}
 
     const boutonIGC = document.getElementById("effacer-igc");
 

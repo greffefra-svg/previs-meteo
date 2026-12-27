@@ -2463,3 +2463,39 @@ button.bouton-import-photos:disabled {
     box-sizing: border-box;
     margin-top: 0;
 }
+
+/* =====================================
+   LIENS VERS LES SITES METEO COMPLETS
+===================================== */
+
+.carte-avec-lien {
+    width: 900px;
+    max-width: 100%;
+    flex: 0 1 900px;
+    min-width: 0;
+}
+
+.carte-avec-lien .carte-container {
+    width: 100%;
+    max-width: 100%;
+}
+
+.carte-avec-lien.pleine-largeur {
+    width: 100%;
+    flex: 1 1 100%;
+}
+
+.lien-site-complet {
+    display: inline-block;
+    margin-top: 9px;
+    color: #52758b;
+    font-size: 12px;
+    text-decoration: none;
+    opacity: 0.8;
+}
+
+.lien-site-complet:hover {
+    color: #24445c;
+    text-decoration: underline;
+    opacity: 1;
+}

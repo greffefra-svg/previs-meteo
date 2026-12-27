@@ -1,4 +1,9 @@
 import { supabase } from "./supabase-client.js";
+import {
+    obtenirUrlPhotoR2,
+    estPhotoR2,
+    supprimerPhotoR2
+} from "./gestion-medias-photos.js";
 
 const fiche = document.getElementById("fiche-vol");
 const titre = document.getElementById("titre-vol");
@@ -124,15 +129,23 @@ async function afficherPhotos(estProprietaire, session) {
         );
     }
 
-    const photosAffichees = (photos || []).map(photo => {
+        const photosAffichees = (photos || []).map(photo => {
 
-        const { data } = supabase.storage
-            .from("vol-photos")
-            .getPublicUrl(photo.storage_path);
+        let url;
+
+        if (estPhotoR2(photo.storage_path)) {
+            url = obtenirUrlPhotoR2(photo.storage_path);
+        } else {
+            const { data } = supabase.storage
+                .from("vol-photos")
+                .getPublicUrl(photo.storage_path);
+
+            url = data.publicUrl;
+        }
 
         return {
             id: photo.id,
-            url: data.publicUrl
+            url
         };
     });
 
@@ -562,21 +575,31 @@ function preparerSuppressionVol(vol, session) {
             if (erreurTraces) throw erreurTraces;
 
 
-            // 3. Suppression des photos dans Storage
+                        // 3. Suppression des photos dans R2 et Supabase
 
             const cheminsPhotos = (photos || [])
                 .map(photo => photo.storage_path)
                 .filter(Boolean);
 
-            if (cheminsPhotos.length > 0) {
+            const photosR2 = cheminsPhotos.filter(estPhotoR2);
+            const photosSupabase = cheminsPhotos.filter(
+                chemin => !estPhotoR2(chemin)
+            );
+
+            // Suppression des nouvelles photos dans R2
+            for (const chemin of photosR2) {
+                await supprimerPhotoR2(chemin);
+            }
+
+            // Suppression des anciennes photos dans Supabase
+            if (photosSupabase.length > 0) {
 
                 const { error } = await supabase.storage
                     .from("vol-photos")
-                    .remove(cheminsPhotos);
+                    .remove(photosSupabase);
 
                 if (error) throw error;
             }
-
 
             // 4. Suppression des fichiers de traces dans Storage
 

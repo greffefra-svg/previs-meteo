@@ -1,5 +1,9 @@
 
 import { supabase } from "./supabase-client.js";
+import {
+    envoyerPhotoR2,
+    supprimerPhotoR2
+} from "./gestion-medias-photos.js";
 
 // Éléments du formulaire
 const formulaire = document.getElementById("formulaire-ajout-site");
@@ -687,32 +691,19 @@ formulaire.addEventListener("submit", async (event) => {
 
     let cheminPhoto = null;
 
-    // Envoi de la photo si elle existe
+        // Envoi de la photo sur Cloudflare R2 si elle existe
     const fichier = champPhoto.files[0];
 
     if (fichier) {
-
-        const extension = fichier.name.includes(".")
-            ? fichier.name.split(".").pop().toLowerCase()
-            : "jpg";
-
-        cheminPhoto = `${session.user.id}/${crypto.randomUUID()}.${extension}`;
-
-        const { error: erreurPhoto } = await supabase.storage
-            .from("sites-photos")
-            .upload(cheminPhoto, fichier, {
-                contentType: fichier.type,
-                upsert: false
-            });
-
-        if (erreurPhoto) {
-            console.error("Erreur d'envoi de la photo :", erreurPhoto);
-            message.textContent = "Impossible d'envoyer la photo.";
+        try {
+            cheminPhoto = await envoyerPhotoR2(fichier, "sites");
+        } catch (erreur) {
+            console.error("Erreur d'envoi de la photo :", erreur);
+            message.textContent = `Impossible d'envoyer la photo : ${erreur.message}`;
             boutonEnregistrer.disabled = false;
             return;
         }
     }
-
     // Enregistrement des informations du site
     const { data, error } = await supabase
     .from("sites")
@@ -739,10 +730,12 @@ formulaire.addEventListener("submit", async (event) => {
 
         // Suppression de la photo si le site n'a pas pu être créé
         if (cheminPhoto) {
-            await supabase.storage
-                .from("sites-photos")
-                .remove([cheminPhoto]);
-        }
+    try {
+        await supprimerPhotoR2(cheminPhoto);
+    } catch (erreur) {
+        console.error("Erreur de suppression de la photo R2 :", erreur);
+    }
+}
 
         message.textContent = "Impossible d'enregistrer le site.";
         boutonEnregistrer.disabled = false;
@@ -779,11 +772,12 @@ formulaire.addEventListener("submit", async (event) => {
 
             // Suppression de la photo éventuelle
             if (cheminPhoto) {
-                await supabase.storage
-                    .from("sites-photos")
-                    .remove([cheminPhoto]);
-            }
-
+    try {
+        await supprimerPhotoR2(cheminPhoto);
+    } catch (erreur) {
+        console.error("Erreur de suppression de la photo R2 :", erreur);
+    }
+}
             message.textContent = "Impossible d'enregistrer les points GPS. Le site n'a pas été conservé.";
             boutonEnregistrer.disabled = false;
             return;
@@ -827,11 +821,12 @@ if (tracesAjoutees.length > 0) {
                     .eq("id", data.id);
 
                 if (cheminPhoto) {
-                    await supabase.storage
-                        .from("sites-photos")
-                        .remove([cheminPhoto]);
-                }
-
+    try {
+        await supprimerPhotoR2(cheminPhoto);
+    } catch (erreur) {
+        console.error("Erreur de suppression de la photo R2 :", erreur);
+    }
+}
                 message.textContent = "Impossible d'envoyer les fichiers GPX. Le site n'a pas été conservé.";
                 boutonEnregistrer.disabled = false;
                 return;
@@ -869,10 +864,12 @@ if (tracesAjoutees.length > 0) {
                 .eq("id", data.id);
 
             if (cheminPhoto) {
-                await supabase.storage
-                    .from("sites-photos")
-                    .remove([cheminPhoto]);
-            }
+    try {
+        await supprimerPhotoR2(cheminPhoto);
+    } catch (erreur) {
+        console.error("Erreur de suppression de la photo R2 :", erreur);
+    }
+}
 
             message.textContent = "Impossible d'enregistrer les randonnées. Le site n'a pas été conservé.";
             boutonEnregistrer.disabled = false;

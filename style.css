@@ -2499,3 +2499,109 @@ button.bouton-import-photos:disabled {
     text-decoration: underline;
     opacity: 1;
 }
+
+/* Logo de la marque de voile dans la fiche de vol */
+
+.voile-avec-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.logo-marque-voile {
+    display: block;
+    height: 24px;
+    width: auto;
+    max-width: 36px;
+    object-fit: contain;
+}
+/* Icônes du type de montée */
+
+.type-montee-avec-icones {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #24445c;
+}
+
+.type-montee-avec-icones svg {
+    display: block;
+    width: 25px;
+    height: 22px;
+    flex-shrink: 0;
+}
+/* Ligne du titre et des icônes */
+
+.vol-calendrier .ligne-titre-vol {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 12px;
+}
+
+.vol-calendrier .ligne-titre-vol .titre-vol-calendrier {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.35;
+    margin: 0;
+}
+
+/* Icônes à droite */
+
+.vol-calendrier .icones-vol-calendrier {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-shrink: 0;
+    margin: 0 0 0 auto;
+    color: #000;
+}
+
+/* Zone de survol */
+
+.vol-calendrier .icones-vol-calendrier .icone-vol-tooltip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    margin: 0;
+    padding: 0;
+    cursor: help;
+}
+
+.vol-calendrier .icones-vol-calendrier svg {
+    display: block;
+    width: 30px;
+    height: 30px;
+    pointer-events: none;
+}
+/* Bulle personnalisée */
+
+.icones-vol-calendrier .icone-vol-tooltip::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: calc(100% + 6px);
+    right: 0;
+    background: #24445c;
+    color: white;
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: normal;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    z-index: 100;
+}
+
+.icones-vol-calendrier .icone-vol-tooltip:hover::after {
+    opacity: 1;
+    visibility: visible;
+}

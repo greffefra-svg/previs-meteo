@@ -92,8 +92,116 @@ function afficherValeur(valeur) {
         ? echapper(valeur)
         : "Non renseigné";
 }
+function afficherVoile(nomVoile) {
 
+    if (!nomVoile) return "Non renseigné";
 
+    const nom = String(nomVoile).trim();
+    const nomMinuscule = nom.toLowerCase();
+
+    const marques = [
+        { nom: "supair", fichier: "supair-bleu-gris.png" },
+        { nom: "ozone", fichier: "ozone-bleu-gris.png" },
+        { nom: "advance", fichier: "advance-bleu-gris.png" },
+        { nom: "airdesign", fichier: "airdesign-bleu-gris.png" },
+        { nom: "skywalk", fichier: "skywalk-bleu-gris.png" }
+    ];
+
+    const marque = marques.find(m =>
+        nomMinuscule.startsWith(m.nom)
+    );
+
+    if (!marque) return echapper(nom);
+
+    return `
+        <span class="voile-avec-logo">
+            <img
+                class="logo-marque-voile"
+                src="images/logos-voiles/${marque.fichier}"
+                alt=""
+                aria-hidden="true"
+            >
+            <span>${echapper(nom)}</span>
+        </span>
+    `;
+}
+function afficherTypeMontee(typeMontee) {
+
+    if (!typeMontee) return "Non renseigné";
+
+    const types = String(typeMontee)
+        .split(",")
+        .map(type => type.trim().toLowerCase());
+
+    let icones = "";
+
+    // Montée motorisée : 4x4
+    if (types.some(type =>
+        type.includes("motoris")
+    )) {
+        icones += `
+            <svg viewBox="0 0 32 24" aria-hidden="true">
+                <path d="M3 15 L5 9 H22 L28 14 V19 H3 Z"
+                    fill="none" stroke="currentColor"
+                    stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M7 9 L10 4 H20 L24 9"
+                    fill="none" stroke="currentColor"
+                    stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M11 5 L9 9 M19 5 L21 9"
+                    fill="none" stroke="currentColor"
+                    stroke-width="1.5"/>
+                <circle cx="9" cy="19" r="2.5"
+                    fill="white" stroke="currentColor" stroke-width="1.8"/>
+                <circle cx="23" cy="19" r="2.5"
+                    fill="white" stroke="currentColor" stroke-width="1.8"/>
+            </svg>
+        `;
+    }
+
+    // Randonnée ou marche d'approche
+    if (types.some(type =>
+        type === "rando" ||
+        type.includes("marche d'approche") ||
+        (type.startsWith("mixte ") && type.endsWith("/rando"))
+    )) {
+        icones += `
+            <svg viewBox="0 0 32 24" aria-hidden="true">
+                <path d="M5 17 C8 16 10 12 11 8
+                    L15 9 C16 13 19 15 24 16
+                    L27 19 C27 21 24 22 20 21
+                    L10 20 C6 20 4 19 5 17 Z"
+                    fill="none" stroke="currentColor"
+                    stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M11 8 L14 5 M15 10 L19 12"
+                    fill="none" stroke="currentColor"
+                    stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+        `;
+    }
+
+    // Alpinisme
+    if (types.some(type =>
+        type === "alpi" || type.includes("alpinisme")
+    )) {
+        icones += `
+            <svg viewBox="0 0 32 24" aria-hidden="true">
+                <path d="M2 21 L12 5 L17 13 L21 8 L30 21 Z"
+                    fill="none" stroke="currentColor"
+                    stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M9 10 L12 5 L15 10 M19 11 L21 8 L24 13"
+                    fill="none" stroke="currentColor"
+                    stroke-width="1.5" stroke-linejoin="round"/>
+            </svg>
+        `;
+    }
+
+    return `
+        <span class="type-montee-avec-icones">
+            ${icones}
+            <span>${echapper(typeMontee)}</span>
+        </span>
+    `;
+}
 // =====================================
 // AFFICHAGE DES PHOTOS (CONSULTATION)
 // =====================================
@@ -821,12 +929,12 @@ const blocInfosVol = `
 
             <div>
                 <strong>Type de montée</strong>
-                <span>${afficherValeur(vol.type_montee)}</span>
+                <span>${afficherTypeMontee(vol.type_montee)}</span>
             </div>
 
             <div>
                 <strong>Voile</strong>
-                <span>${afficherValeur(vol.voiles?.nom)}</span>
+                <span>${afficherVoile(vol.voiles?.nom)}</span>
             </div>
 
             <div>

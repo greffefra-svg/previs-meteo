@@ -52,7 +52,47 @@ async function chargerVols() {
         return;
     }
 
-    vols = data;
+   vols = data;
+
+// Récupération des photos et traces associées aux vols
+
+const idsVols = vols.map(vol => vol.id);
+
+const [resultatPhotos, resultatTraces] = await Promise.all([
+
+    supabase
+        .from("vol_photos")
+        .select("vol_id")
+        .in("vol_id", idsVols),
+
+    supabase
+        .from("vol_igc_traces")
+        .select("vol_id")
+        .in("vol_id", idsVols)
+
+]);
+
+if (resultatPhotos.error) {
+    console.error("Erreur récupération photos :", resultatPhotos.error);
+}
+
+if (resultatTraces.error) {
+    console.error("Erreur récupération traces :", resultatTraces.error);
+}
+
+const volsAvecPhotos = new Set(
+    (resultatPhotos.data || []).map(photo => photo.vol_id)
+);
+
+const volsAvecTraces = new Set(
+    (resultatTraces.data || []).map(trace => trace.vol_id)
+);
+
+vols = vols.map(vol => ({
+    ...vol,
+    aDesPhotos: volsAvecPhotos.has(vol.id),
+    aUneTraceGPS: volsAvecTraces.has(vol.id)
+}));
 
     if (vols.length === 0) {
         calendrier.textContent = "Aucun vol enregistré.";
@@ -211,7 +251,52 @@ const classeMontee = typesMontee.size === 1
 
     afficherListe();
 }
+function genererIconesVol(vol) {
 
+    const icones = [];
+
+    // Photos
+    if (vol.aDesPhotos) {
+        icones.push(`
+            <span class="icone-vol-tooltip" data-tooltip="Avec photos">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="14" rx="2"
+                        fill="none" stroke="currentColor" stroke-width="1.2"/>
+                    <circle cx="8" cy="10" r="1.5"
+                        fill="none" stroke="currentColor" stroke-width="1.1"/>
+                    <path d="M4 16l5-5 4 4 3-3 4 4"
+                        fill="none" stroke="currentColor" stroke-width="1.2"/>
+                </svg>
+            </span>
+        `);
+    }
+
+    // Trace GPS (IGC ou GPX)
+    if (vol.aUneTraceGPS) {
+        icones.push(`
+            <span class="icone-vol-tooltip" data-tooltip="Avec trace GPS">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"
+                        fill="none" stroke="currentColor" stroke-width="1.1"
+                        stroke-linejoin="round"/>
+                    <path d="M9 3v15M15 6v15"
+                        fill="none" stroke="currentColor" stroke-width="1"/>
+                    <path d="M5 14l3-4 3 2 4-5 4 2"
+                        fill="none" stroke="currentColor" stroke-width="1"
+                        stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </span>
+        `);
+    }
+
+    if (!icones.length) return "";
+
+    return `
+        <div class="icones-vol-calendrier">
+            ${icones.join("")}
+        </div>
+    `;
+}
 
 function afficherListe() {
 
@@ -258,10 +343,13 @@ function afficherListe() {
                class="vol-calendrier ${classeMontee}">
 
                 <div>
-                    <strong>Vol n°${echapper(vol.numero_vol)}</strong>
-                    <span>${echapper(vol.titre)}</span>
-                    <small>${echapper(vol.sites?.nom || "Site non renseigné")}</small>
-                </div>
+    <strong>Vol n°${echapper(vol.numero_vol)}</strong>
+    <div class="ligne-titre-vol">
+    <span class="titre-vol-calendrier">${echapper(vol.titre)}</span>
+    ${genererIconesVol(vol)}
+</div>
+<small>${echapper(vol.sites?.nom || "Site non renseigné")}</small>
+</div>
 
             </a>
         `;
